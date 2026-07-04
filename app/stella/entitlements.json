@@ -1,0 +1,362 @@
+{
+  "_meta": {
+    "description": "Stella money recovery knowledge base — every source of unclaimed/owed money for UK SMBs",
+    "updated_at": "2026-07-04",
+    "source": "HMRC, GOV.UK Find a Grant, DWP, Late Payment of Commercial Debts Act 1998, UK Finance Act",
+    "version": "2.0.0"
+  },
+  "entitlements": [
+    {
+      "id": "rd_sme_intensive",
+      "name": "R&D SME Intensive Scheme",
+      "short_name": "R&D Tax Credits",
+      "category": "tax_relief",
+      "governing_body": "HMRC",
+      "description": "UK SMEs that spend 30%+ of their total costs on qualifying R&D can claim an enhanced 86% uplift on those costs, resulting in a payable credit or tax reduction. Loss-making intensive SMEs can claim a payable credit of up to 14.5p per £1 of qualifying spend.",
+      "plain_english": "If your business does technical development work — software, engineering, science — and that work makes up at least 30% of what you spend, HMRC will give you significant money back. Most tech companies and agencies qualify and never claim.",
+      "estimated_value_note": "Average UK SME R&D claim: £53,000. Minimum meaningful claim: ~£5,000.",
+      "eligibility_criteria": {
+        "company_type": "Limited company (not sole trader for this scheme)",
+        "max_employees": 500,
+        "max_annual_revenue_eur": 100000000,
+        "max_balance_sheet_eur": 86000000,
+        "rd_spend_pct_of_total": 30,
+        "must_be_uk_trading": true,
+        "scheme_active_from": "2024-04-01"
+      },
+      "xero_data_used": [
+        "profit_and_loss.total_expenses",
+        "profit_and_loss.revenue",
+        "tracking_categories (R&D tagged expenses)",
+        "accounts (expense account codes)",
+        "organisation.legal_name",
+        "organisation.country_code"
+      ],
+      "data_gaps": [],
+      "hmrc_forms": ["Additional Information Form (AIF)", "CT600 supplementary pages (R&D)", "Pre-notification (first-time claimants)"],
+      "claim_process": "1. Submit pre-notification to HMRC (if first claim or returning after 3+ years). 2. Submit AIF with technical narrative and cost breakdown. 3. File CT600 including R&D supplement.",
+      "prefill_fields": [
+        {"field": "company_name", "xero_source": "organisation.name"},
+        {"field": "utr", "xero_source": "organisation.tax_number", "fallback": "user_input"},
+        {"field": "accounting_period_start", "xero_source": "organisation.financial_year_end_month+day"},
+        {"field": "total_qualifying_rd_spend", "xero_source": "tracking_categories.rd_tagged_sum"},
+        {"field": "total_company_expenditure", "xero_source": "profit_and_loss.total_expenses"},
+        {"field": "rd_intensity_pct", "xero_source": "calculated: rd_spend / total_expenditure * 100"},
+        {"field": "number_of_employees", "xero_source": "payroll.employee_count", "fallback": "user_input"}
+      ],
+      "learn_more_url": "https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief",
+      "application_url": "https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief#how-to-claim"
+    },
+    {
+      "id": "youth_jobs_grant",
+      "name": "Youth Jobs Grant",
+      "short_name": "Youth Jobs Grant",
+      "category": "hiring_grant",
+      "governing_body": "Department for Work and Pensions (DWP)",
+      "description": "Employers who hire eligible young people (18-24, on Universal Credit for 6+ months) into qualifying roles receive £3,000 per hire, paid in stages over 16 weeks.",
+      "plain_english": "If you hire anyone aged 18-24 who has been on Universal Credit for 6 months or more, the government will pay you £3,000 per hire. The scheme launched June 30, 2026 and most employers don't know it exists.",
+      "estimated_value_note": "£3,000 per eligible hire. Up to £6,000 for 2 eligible hires, etc.",
+      "eligibility_criteria": {
+        "employer_must_be_uk_trading": true,
+        "employer_trading_since_before": "2026-01-01",
+        "employee_age_range": [18, 24],
+        "employee_on_universal_credit_months": 6,
+        "minimum_hours_per_week": 25,
+        "minimum_employment_weeks": 16,
+        "minimum_wage_compliant": true,
+        "scheme_active_from": "2026-06-30",
+        "scheme_closes": "2028-10-31"
+      },
+      "xero_data_used": [
+        "payroll.employees (hire dates, wages, hours)",
+        "organisation.registration_date"
+      ],
+      "data_gaps": [
+        "employee_age (not in Xero — must ask user)",
+        "universal_credit_status (not in Xero — must ask user)"
+      ],
+      "demo_framing": "forward_looking",
+      "demo_note": "Grant launched June 30 2026. 16-week employment threshold not yet met for any hire. Stella presents this as: 'You have X employees hired after June 30 who could qualify for £Y by [date] — here is how to apply now to register the vacancy.'",
+      "prefill_fields": [
+        {"field": "employer_name", "xero_source": "organisation.name"},
+        {"field": "employee_name", "xero_source": "payroll.employee.name"},
+        {"field": "employee_start_date", "xero_source": "payroll.employee.start_date"},
+        {"field": "weekly_hours", "xero_source": "payroll.employee.ordinary_earnings_rate", "fallback": "user_input"},
+        {"field": "weekly_wage", "xero_source": "payroll.employee.wages"},
+        {"field": "employee_age", "xero_source": "user_input"},
+        {"field": "on_universal_credit", "xero_source": "user_input"}
+      ],
+      "learn_more_url": "https://www.gov.uk/government/publications/youth-jobs-grant",
+      "application_url": "https://www.findagrant.service.gov.uk/"
+    },
+    {
+      "id": "late_payment_interest",
+      "name": "Statutory Late Payment Interest",
+      "short_name": "Late Payment Interest",
+      "category": "legal_entitlement",
+      "governing_body": "UK Government (Late Payment of Commercial Debts Act 1998, as amended)",
+      "description": "Under the Late Payment of Commercial Debts Act 1998, businesses are legally entitled to claim statutory interest at 8% above the Bank of England base rate on all overdue B2B invoices — automatically, without proving fault. Businesses are also entitled to fixed debt recovery costs (£40–£100 per invoice depending on size).",
+      "plain_english": "Any invoice you've raised to another business that wasn't paid on time entitles you to interest automatically by law — no court, no negotiation needed. Most businesses never claim it. Xero knows exactly which invoices are overdue and for how long.",
+      "estimated_value_note": "8% + Bank of England base rate (currently ~5.25% base = ~13.25% total) per year on overdue amounts. Plus £40-£100 per invoice in statutory debt recovery costs.",
+      "eligibility_criteria": {
+        "must_be_b2b_transaction": true,
+        "contract_type": "B2B or public sector (not consumer)",
+        "uk_law_applies": true,
+        "no_minimum_size": true,
+        "automatic_right": true,
+        "applies_from": "invoice due date"
+      },
+      "xero_data_used": [
+        "invoices (overdue B2B invoices, due dates, amounts, days overdue)",
+        "contacts (company vs consumer flag via account_type)",
+        "payments (to calculate actual days late)"
+      ],
+      "data_gaps": [
+        "whether_contact_is_consumer (Xero contact type helps but not definitive — B2B assumption for Ltd/registered companies)"
+      ],
+      "xero_api_calls": [
+        "get_invoices(statuses=['AUTHORISED','OVERDUE'], where='Type==\"ACCREC\"')",
+        "get_contacts (to identify B2B vs consumer)"
+      ],
+      "boe_base_rate": 5.25,
+      "statutory_rate_total": 13.25,
+      "debt_recovery_costs": {
+        "under_1000": 40,
+        "under_10000": 70,
+        "over_10000": 100
+      },
+      "prefill_fields": [
+        {"field": "creditor_name", "xero_source": "organisation.name"},
+        {"field": "debtor_name", "xero_source": "invoice.contact.name"},
+        {"field": "invoice_number", "xero_source": "invoice.invoice_number"},
+        {"field": "invoice_amount", "xero_source": "invoice.amount_due"},
+        {"field": "invoice_due_date", "xero_source": "invoice.due_date"},
+        {"field": "days_overdue", "xero_source": "calculated: today - due_date"},
+        {"field": "statutory_interest_accrued", "xero_source": "calculated: amount_due * 0.1325 * (days_overdue / 365)"},
+        {"field": "debt_recovery_costs", "xero_source": "calculated: based on invoice amount band"}
+      ],
+      "output_format": "demand_letter",
+      "demand_letter_template": "formal_statutory_demand",
+      "learn_more_url": "https://www.gov.uk/late-commercial-payments-interest-debt-recovery",
+      "application_url": "https://www.gov.uk/late-commercial-payments-interest-debt-recovery/charging-interest-commercial-debts"
+    },
+    {
+      "id": "supplier_overcharges",
+      "name": "Supplier Overcharge & Zombie Subscription Audit",
+      "short_name": "Supplier Audit",
+      "category": "cost_recovery",
+      "governing_body": "Internal (no filing required)",
+      "description": "Systematic scan of 12 months of supplier invoices and recurring bills in Xero to identify: duplicate payments, zombie subscriptions (recurring charges for cancelled services), price creep (same supplier charging progressively more), and overpayments versus contracted rates.",
+      "plain_english": "Most businesses are leaking money on software and services they cancelled, duplicated, or never questioned. Stella scans every supplier payment in your Xero for the last 12 months and flags where you're paying for things you shouldn't be.",
+      "estimated_value_note": "UK SMBs average £2,400/year in zombie subscriptions alone (Barclaycard 2025 data). Total overcharge recovery typically £1,500–£8,000/year depending on business size.",
+      "eligibility_criteria": {
+        "has_recurring_bills": true,
+        "has_12_months_data": true
+      },
+      "xero_data_used": [
+        "accounts_payable invoices (12 months, grouped by contact)",
+        "repeating_invoices (scheduled recurring bills)",
+        "bank_transactions (direct debits and standing orders)"
+      ],
+      "data_gaps": [],
+      "xero_api_calls": [
+        "get_invoices(where='Type==\"ACCPAY\"', from_date=12_months_ago)",
+        "get_repeating_invoices()",
+        "get_bank_transactions(from_date=12_months_ago)"
+      ],
+      "detection_patterns": [
+        "same_supplier_charged_twice_same_month",
+        "supplier_last_invoice_over_6_months_ago_but_still_recurring",
+        "supplier_amount_increased_more_than_15_percent_yoy",
+        "software_supplier_with_zero_activity_indicators"
+      ],
+      "prefill_fields": [],
+      "output_format": "audit_report",
+      "learn_more_url": null,
+      "application_url": null
+    },
+    {
+      "id": "backdated_rd_claim",
+      "name": "Backdated R&D Tax Credit (Prior Year)",
+      "short_name": "Backdated R&D",
+      "category": "tax_relief",
+      "governing_body": "HMRC",
+      "description": "R&D Tax Credits can be claimed for the previous 2 accounting periods (subject to HMRC's 2-year window). Many SMBs that qualify for current-year R&D also had qualifying spend in FY2024-25 and FY2023-24 but never claimed. HMRC allows amended CT600 submissions to recover this.",
+      "plain_english": "If your business did qualifying technical work in the last 2 financial years and never claimed R&D tax credits, you can still claim retroactively. Most accountants don't flag this proactively. Stella checks your historical Xero data to estimate what you left on the table.",
+      "estimated_value_note": "Same calculation as current-year R&D but applied to prior years. Average backdated claim: £35,000–£110,000 per year depending on R&D intensity.",
+      "eligibility_criteria": {
+        "must_be_uk_ltd": true,
+        "claim_window_years": 2,
+        "must_not_have_already_claimed": true,
+        "same_intensity_threshold_30pct": true
+      },
+      "xero_data_used": [
+        "profit_and_loss (FY2024-25 and FY2023-24 periods)",
+        "tracking_categories (R&D tagged spend in historical data)",
+        "accounts (expense account codes — prior year)"
+      ],
+      "data_gaps": [
+        "whether_prior_years_already_claimed (must ask user)"
+      ],
+      "xero_api_calls": [
+        "get_report_profit_and_loss(from_date='2024-04-01', to_date='2025-03-31')",
+        "get_report_profit_and_loss(from_date='2023-04-01', to_date='2024-03-31')"
+      ],
+      "prefill_fields": [
+        {"field": "company_name", "xero_source": "organisation.name"},
+        {"field": "fy2024_25_total_expenses", "xero_source": "p_and_l.FY2024-25.total_expenses"},
+        {"field": "fy2024_25_estimated_rd_spend", "xero_source": "calculated: 10% of FY2024-25 expenses"},
+        {"field": "fy2023_24_total_expenses", "xero_source": "p_and_l.FY2023-24.total_expenses"},
+        {"field": "fy2023_24_estimated_rd_spend", "xero_source": "calculated: 10% of FY2023-24 expenses"}
+      ],
+      "learn_more_url": "https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief",
+      "application_url": "https://www.gov.uk/guidance/amend-a-company-tax-return"
+    },
+    {
+      "id": "capital_allowances_aia",
+      "name": "Annual Investment Allowance (Unclaimed)",
+      "short_name": "Capital Allowances",
+      "category": "tax_relief",
+      "governing_body": "HMRC",
+      "description": "The Annual Investment Allowance (AIA) allows UK businesses to deduct 100% of qualifying capital expenditure (plant, machinery, equipment, fixtures, IT hardware, commercial vehicles) in the year of purchase — up to £1,000,000/year. Many SMBs underclaim because they don't realise software, servers, security systems, and fit-out costs all qualify.",
+      "plain_english": "If your business bought equipment, computers, vehicles, or made improvements to a business property in the last year, you can deduct the full cost from your tax bill in year one. Most businesses claim less than they're entitled to because the qualifying categories are broader than people think.",
+      "estimated_value_note": "Up to 100% of qualifying spend deducted, saving 25% in Corporation Tax (at the main rate). E.g. £20,000 of qualifying equipment = £5,000 tax saving.",
+      "eligibility_criteria": {
+        "must_be_uk_business": true,
+        "aia_annual_limit_gbp": 1000000,
+        "qualifying_spend_types": [
+          "plant_and_machinery",
+          "it_hardware_servers",
+          "commercial_vehicles",
+          "fixtures_fittings",
+          "security_systems",
+          "leasehold_improvements"
+        ],
+        "does_not_qualify": [
+          "cars",
+          "land",
+          "buildings_themselves"
+        ]
+      },
+      "xero_data_used": [
+        "fixed_assets (Xero fixed asset register — asset type, purchase date, cost)",
+        "accounts_payable invoices (capital purchase categories)",
+        "bank_transactions (large one-off purchases flagged as capital)"
+      ],
+      "data_gaps": [
+        "whether_already_claimed_in_ct600 (must ask accountant)"
+      ],
+      "xero_api_calls": [
+        "get_assets(status='REGISTERED')",
+        "get_invoices(where='Type==\"ACCPAY\" AND TotalTax > 0', from_date=12_months_ago)"
+      ],
+      "prefill_fields": [
+        {"field": "company_name", "xero_source": "organisation.name"},
+        {"field": "qualifying_assets_list", "xero_source": "fixed_asset_register.qualifying_items"},
+        {"field": "total_qualifying_spend", "xero_source": "calculated: sum of qualifying asset costs"},
+        {"field": "estimated_aia_deduction", "xero_source": "min(total_qualifying_spend, 1000000)"},
+        {"field": "estimated_tax_saving", "xero_source": "calculated: aia_deduction * 0.25"}
+      ],
+      "learn_more_url": "https://www.gov.uk/capital-allowances/annual-investment-allowance",
+      "application_url": "https://www.gov.uk/capital-allowances/annual-investment-allowance"
+    },
+    {
+      "id": "ssbr_2026",
+      "name": "Supporting Small Business Relief 2026",
+      "short_name": "Business Rate Relief",
+      "category": "rate_relief",
+      "governing_body": "Local authority",
+      "description": "Businesses that lost Small Business Rate Relief (SBRR), Rural Rate Relief, or Retail/Hospitality/Leisure Relief due to the April 2026 rateable value revaluation have their bill increase capped at £800/year or transitional relief percentages, whichever is greater.",
+      "plain_english": "If your business rates bill went up significantly after April 2026, you may be entitled to have that increase capped. Most eligible businesses receive this automatically — but many haven't checked and may be owed an adjustment.",
+      "estimated_value_note": "Up to £800/year bill reduction, or transitional percentage caps. Applies for up to 3 years (until 2029).",
+      "eligibility_criteria": {
+        "lost_rate_relief_at_2026_revaluation": true,
+        "uk_england_only": true,
+        "property_must_be_occupied": true,
+        "scheme_active_from": "2026-04-01",
+        "scheme_active_until": "2029-03-31"
+      },
+      "xero_data_used": [
+        "organisation.addresses (company postcode and address for local authority lookup)"
+      ],
+      "data_gaps": [
+        "rateable_value (Valuation Office Agency — not in Xero)",
+        "previous_rate_relief_status (not in Xero)"
+      ],
+      "display_mode": "informational",
+      "display_note": "Stella cannot pre-fill this claim (rateable value not in Xero). Surface as: 'Based on your address, check your local authority bill — you may be eligible for capped rate increases under the 2026 SSBR scheme.'",
+      "prefill_fields": [],
+      "learn_more_url": "https://www.gov.uk/business-rates-relief/supporting-small-business-relief",
+      "application_url": "https://www.gov.uk/find-local-council"
+    },
+    {
+      "id": "employment_allowance",
+      "name": "Employment Allowance 2026",
+      "short_name": "Employment Allowance",
+      "category": "tax_relief",
+      "governing_body": "HMRC",
+      "description": "UK employers can reduce their employer National Insurance bill by up to £5,000 per year. Many small businesses with employees never claim it — it's enabled in payroll software in under 5 minutes.",
+      "plain_english": "If you pay employees, HMRC lets you knock up to £5,000 off your employer National Insurance bill every year. Most small businesses qualify and never switch it on. It takes 5 minutes in Xero Payroll.",
+      "estimated_value_note": "Up to £5,000/year reduction in employer NI. Applies from April 2026 onwards.",
+      "eligibility_criteria": {
+        "must_pay_employees": true,
+        "max_ni_bill_previous_year_gbp": 100000,
+        "excluded": ["sole director companies with no other employees"],
+        "must_be_uk": true
+      },
+      "xero_data_used": ["payroll.employee_count", "organisation.name"],
+      "data_gaps": ["exact NI bill (requires payroll history)"],
+      "estimated_gbp_value": 5000,
+      "display_mode": "full",
+      "prefill_fields": [
+        {"field": "employer_name", "xero_source": "organisation.name"},
+        {"field": "employee_count", "xero_source": "payroll.employee_count"}
+      ],
+      "learn_more_url": "https://www.gov.uk/claim-employment-allowance",
+      "application_url": "https://go.xero.com/Payroll/Settings/Employer"
+    },
+    {
+      "id": "vat_flat_rate_check",
+      "name": "VAT Flat Rate Scheme Savings",
+      "short_name": "VAT Flat Rate",
+      "category": "cost_recovery",
+      "governing_body": "HMRC",
+      "description": "Businesses on standard VAT accounting often overpay compared to the Flat Rate Scheme. Depending on your sector, FRS rates range from 4% to 16.5% of gross turnover — significantly lower than the effective rate on standard accounting for many service businesses.",
+      "plain_english": "If your revenue is under £150,000 and you're on standard VAT, you may be paying more VAT than you need to. The Flat Rate Scheme lets you pay a fixed % of your gross turnover instead — often saving £1,000–£3,000/year for service businesses.",
+      "estimated_value_note": "Typically £500–£3,000/year for service businesses with revenue under £150,000.",
+      "eligibility_criteria": {
+        "max_vat_taxable_turnover_gbp": 150000,
+        "must_be_vat_registered": true,
+        "must_be_uk": true
+      },
+      "xero_data_used": ["financials.estimated_annual_revenue", "organisation.name"],
+      "data_gaps": ["current VAT scheme (not always in Xero)", "sector FRS rate"],
+      "estimated_gbp_value": 1500,
+      "display_mode": "informational",
+      "prefill_fields": [],
+      "learn_more_url": "https://www.gov.uk/vat-flat-rate-scheme",
+      "application_url": "https://www.gov.uk/vat-flat-rate-scheme/join-the-scheme"
+    },
+    {
+      "id": "overpaid_paye_recovery",
+      "name": "Overpaid PAYE / NIC Recovery",
+      "short_name": "PAYE Overpayment",
+      "category": "cost_recovery",
+      "governing_body": "HMRC",
+      "description": "Errors in payroll calculations frequently result in overpayments of PAYE income tax or National Insurance. HMRC allows businesses to recover these via the Real Time Information (RTI) system or by submitting an EPS (Employer Payment Summary). Xero Payroll logs can identify discrepancies.",
+      "plain_english": "Payroll errors — wrong tax codes, NI category mistakes, or missed adjustments — often mean you've paid HMRC more than you owe. Check your payroll history: recoverable overpayments can be offset against future PAYE bills.",
+      "estimated_value_note": "Varies. Average recovery for identified overpayments: £400–£2,000.",
+      "eligibility_criteria": {
+        "must_use_payroll": true,
+        "must_be_uk": true
+      },
+      "xero_data_used": ["payroll.employee_count", "payroll.employees"],
+      "data_gaps": ["detailed payroll run history", "HMRC RTI submission records"],
+      "estimated_gbp_value": 800,
+      "display_mode": "informational",
+      "prefill_fields": [],
+      "learn_more_url": "https://www.gov.uk/recover-overpaid-tax",
+      "application_url": "https://www.gov.uk/correct-your-payroll-records"
+    }
+  ]
+}

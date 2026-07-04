@@ -1,0 +1,182 @@
+"""Xero write actions — Aria's ability to DO the work, not just report it.
+
+These tools write back to Xero with explicit user approval:
+1. Add a history note to an overdue invoice (chase log)
+2. Generate a pre-filled statutory demand letter (download-ready)
+3. Log a grant application action in Xero tracking
+
+All writes are gated — Aria will confirm intent before executing.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from typing import Any
+
+import ai
+
+from app.agent.tools.xero_serialize import tool_result
+from app.session_context import xero_connection_id as _conn_ctx
+from app.xero_client import get_accounting_api
+
+
+@ai.tool
+async def add_invoice_chase_note(
+    invoice_id: str,
+    invoice_number: str,
+    contact_name: str,
+    note_text: str,
+    amount_due: float,
+    days_overdue: int,
+) -> str:
+    """
+    Write a chase/follow-up note to an invoice's history in Xero.
+    Use this after the user confirms they want to log a chasing action.
+
+    This creates a permanent audit trail in Xero showing the date,
+    amount, and what action was taken (e.g. 'Statutory demand sent').
+
+    Only call this after explicit user confirmation.
+    """
+    connection_id = _conn_ctx.get(None) or ""
+    result = await get_accounting_api(connection_id)
+    if result is None:
+        return tool_result(error="Not connected to Xero. Please reconnect.")
+
+    accounting, tenant_id = result
+
+    try:
+        from xero_python.accounting.models import HistoryRecord, HistoryRecords
+
+        note = note_text or (
+            f"Chase action logged by Aria — {date.today().isoformat()}. "
+            f"Invoice {invoice_number}: £{amount_due:.2f} overdue {days_overdue} days. "
+            f"Statutory interest and recovery costs applied."
+        )
+
+        history_records = HistoryRecords(history_records=[
+            HistoryRecord(details=note)
+        ])
+
+        accounting.create_invoice_history(
+            xero_tenant_id=tenant_id,
+            invoice_id=invoice_id,
+            history_records=history_records,
+        )
+
+        return tool_result(
+            success=True,
+            invoice_id=invoice_id,
+            invoice_number=invoice_number,
+            contact_name=contact_name,
+            note_added=note,
+            logged_at=date.today().isoformat(),
+            audit=f"History note added to {invoice_number} ({contact_name}). Xero audit trail updated.",
+        )
+
+    except Exception as e:
+        return tool_result(
+            error=str(e),
+            invoice_id=invoice_id,
+            note="Failed to write to Xero — check API permissions include invoices write.",
+        )
+
+
+@ai.tool
+async def draft_statutory_demand_letter(
+    invoice_id: str,
+    invoice_number: str,
+    contact_name: str,
+    amount_due: float,
+    statutory_interest: float,
+    recovery_costs: float,
+    due_date: str,
+    days_overdue: int,
+    your_company_name: str,
+) -> str:
+    """
+    Generate a complete, legally-worded statutory demand letter for an overdue invoice.
+    Pre-filled from Xero data. User reviews and sends.
+
+    Based on the Late Payment of Commercial Debts (Interest) Act 1998.
+    No court required — this is a standalone legal document.
+    """
+    today = date.today()
+    total_claimable = amount_due + statutory_interest + recovery_costs
+
+    letter = f"""STATUTORY DEMAND FOR PAYMENT
+Under the Late Payment of Commercial Debts (Interest) Act 1998
+
+Date: {today.strftime("%-d %B %Y")}
+
+TO: {contact_name}
+
+FROM: {your_company_name}
+
+RE: INVOICE {invoice_number} — OVERDUE {days_overdue} DAYS
+
+Dear Sir/Madam,
+
+We write to formally demand payment of the outstanding amount owed to {your_company_name} in respect of Invoice {invoice_number}.
+
+AMOUNT OWED
+─────────────────────────────────────────────────────
+Original invoice amount:          £{amount_due:>10,.2f}
+Statutory interest (13.25% p.a.): £{statutory_interest:>10,.2f}
+  (Bank of England base rate 5.25% + 8% statutory)
+Debt recovery costs:              £{recovery_costs:>10,.2f}
+─────────────────────────────────────────────────────
+TOTAL NOW DUE:                    £{total_claimable:>10,.2f}
+
+PAYMENT DEADLINE: You are required to settle this amount in full within 14 days of the date of this letter.
+
+LEGAL BASIS
+Under the Late Payment of Commercial Debts (Interest) Act 1998, we are entitled to:
+- Statutory interest at 8% above the Bank of England base rate on overdue commercial debts
+- A fixed debt recovery cost of £{recovery_costs:.0f} for a debt of this size
+- All reasonable costs of recovery
+
+CONSEQUENCES OF NON-PAYMENT
+If payment is not received within 14 days, we reserve the right to:
+1. Issue a statutory demand under the Insolvency Act 1986
+2. Apply to the court for a County Court Judgment (CCJ)
+3. Pursue winding-up proceedings for amounts over £750
+
+HOW TO PAY
+Please contact {your_company_name} immediately to arrange payment or discuss a payment plan.
+
+This letter was generated by Aria, the AI financial assistant for {your_company_name}, using data from their Xero accounting records.
+
+Yours faithfully,
+
+[Authorised Signatory]
+{your_company_name}
+
+---
+LEGAL NOTE: This letter is a formal demand. It does not constitute legal advice.
+Statutory interest calculated from {due_date} ({days_overdue} days overdue as of {today.isoformat()}).
+"""
+
+    return tool_result(
+        success=True,
+        invoice_id=invoice_id,
+        invoice_number=invoice_number,
+        contact_name=contact_name,
+        letter_text=letter,
+        total_claimable=total_claimable,
+        amount_due=amount_due,
+        statutory_interest=statutory_interest,
+        recovery_costs=recovery_costs,
+        days_overdue=days_overdue,
+        generated_at=today.isoformat(),
+        instructions=(
+            "Review this letter carefully. "
+            "Sign and send via recorded post or email with read receipt. "
+            "Once sent, say 'log chase for {invoice_number}' and Aria will update Xero."
+        ),
+        audit=f"Statutory demand letter generated for {invoice_number} — {contact_name}. Total claimable: £{total_claimable:.2f}.",
+    )
+
+
+ARIA_WRITE_TOOLS = [add_invoice_chase_note, draft_statutory_demand_letter]

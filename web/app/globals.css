@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070708;
+  --foreground: #ededed;
+  --voca-teal: #13b5ea;
+  --voca-surface: #111113;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Subtle ambient background */
+.voca-bg {
+  background-color: #070708;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(19, 181, 234, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(13, 148, 136, 0.08), transparent);
+}
+
+/* Dramatic reveal animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-out both;
+}

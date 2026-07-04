@@ -1,0 +1,110 @@
+{
+  "_meta": {
+    "description": "Pulse funding sources — UK SMB emergency and growth funding options matched against Xero data",
+    "updated_at": "2026-07-04",
+    "source": "British Business Bank, GOV.UK, Funding Circle, Iwoca, Tide",
+    "version": "1.0.0"
+  },
+  "funding_sources": [
+    {
+      "id": "growth_guarantee_scheme",
+      "name": "Growth Guarantee Scheme",
+      "short_name": "GGS Loan",
+      "provider": "British Business Bank (via accredited lenders)",
+      "type": "government_backed_loan",
+      "description": "Government-backed loan scheme where the UK government guarantees 70% of the loan for participating lenders. Available for businesses seeking finance to invest and grow. Facilities up to £2 million.",
+      "plain_english": "A government-backed loan up to £2 million. Because the government guarantees 70%, lenders take less risk — you're more likely to be approved even with limited trading history. Available through banks including NatWest, HSBC, Barclays, Lloyds, and many others.",
+      "eligibility": {
+        "uk_based": true,
+        "trading_required": true,
+        "max_facility_gbp": 2000000,
+        "types": ["term_loan", "overdraft", "asset_finance", "invoice_finance"],
+        "excluded": ["banks", "insurers", "public_sector"]
+      },
+      "speed_of_access": "5–10 working days",
+      "estimated_apr_range": "6–15%",
+      "xero_data_used": ["annual_revenue", "trading_age", "organisation_type"],
+      "learn_more_url": "https://www.british-business-bank.co.uk/finance-hub/business-guidance/borrowing-and-growing/growth-guarantee-scheme/",
+      "apply_url": "https://www.british-business-bank.co.uk/finance-hub/business-guidance/borrowing-and-growing/growth-guarantee-scheme/"
+    },
+    {
+      "id": "iwoca_flexi_loan",
+      "name": "Iwoca Flexi-Loan",
+      "short_name": "Iwoca",
+      "provider": "Iwoca",
+      "type": "alternative_lender",
+      "description": "Fast unsecured business loan from £1,000 to £500,000. Decision in minutes, funds in hours. Iwoca directly integrates with Xero to assess eligibility — the application is pre-filled from your accounting data.",
+      "plain_english": "A fast business loan where Iwoca reads your Xero data directly to make a decision — usually within hours. No lengthy bank applications. Good for bridging a cash gap quickly.",
+      "eligibility": {
+        "uk_based": true,
+        "min_trading_months": 12,
+        "min_annual_revenue_gbp": 10000,
+        "max_facility_gbp": 500000
+      },
+      "speed_of_access": "Same day to 24 hours",
+      "estimated_apr_range": "18–50%",
+      "xero_data_used": ["bank_feed", "revenue", "invoices", "expenses"],
+      "xero_direct_integration": true,
+      "learn_more_url": "https://www.iwoca.co.uk/flexi-loan/",
+      "apply_url": "https://www.iwoca.co.uk/flexi-loan/"
+    },
+    {
+      "id": "funding_circle",
+      "name": "Funding Circle Business Loan",
+      "short_name": "Funding Circle",
+      "provider": "Funding Circle",
+      "type": "alternative_lender",
+      "description": "Business loans from £10,000 to £500,000 for established UK SMBs. Funding Circle is an accredited GGS lender and also offers direct loans. Typically 1–3 year terms.",
+      "plain_english": "A well-established SMB lender with competitive rates for businesses with 2+ years trading history. Faster than a bank, cheaper than most alternatives. Also participates in the government Growth Guarantee Scheme.",
+      "eligibility": {
+        "uk_limited_company_or_partnership": true,
+        "min_trading_years": 2,
+        "min_annual_revenue_gbp": 50000,
+        "max_facility_gbp": 500000
+      },
+      "speed_of_access": "3–7 working days",
+      "estimated_apr_range": "9–30%",
+      "xero_data_used": ["annual_revenue", "trading_age", "expenses"],
+      "learn_more_url": "https://www.fundingcircle.com/uk/",
+      "apply_url": "https://www.fundingcircle.com/uk/business-loans/"
+    },
+    {
+      "id": "tide_business_account_overdraft",
+      "name": "Tide Business Overdraft",
+      "short_name": "Tide Overdraft",
+      "provider": "Tide",
+      "type": "overdraft",
+      "description": "Instant overdraft facility for Tide business account holders. Up to £50,000 based on transaction history. Available within 24 hours for existing Tide customers.",
+      "plain_english": "If you bank with Tide, you can unlock an overdraft up to £50,000 based on your transaction history. Good for very short-term gaps (days to weeks).",
+      "eligibility": {
+        "must_have_tide_account": true,
+        "min_trading_months": 6,
+        "max_facility_gbp": 50000
+      },
+      "speed_of_access": "Same day (existing Tide customers)",
+      "estimated_apr_range": "30–40%",
+      "xero_data_used": ["bank_balance", "revenue"],
+      "learn_more_url": "https://www.tide.co/products/business-overdraft/",
+      "apply_url": "https://www.tide.co/products/business-overdraft/"
+    },
+    {
+      "id": "invoice_finance",
+      "name": "Invoice Finance (Selective)",
+      "short_name": "Invoice Finance",
+      "provider": "Multiple (MarketFinance, Bibby, Aldermore)",
+      "type": "invoice_finance",
+      "description": "Release 80–90% of the value of outstanding invoices immediately, rather than waiting for clients to pay. Stella's overdue invoices become immediate cash.",
+      "plain_english": "Instead of waiting for clients to pay, a lender advances you 80–90% of your outstanding invoice values immediately. You pay a small fee. Best used when you have large invoices stuck with slow-paying clients.",
+      "eligibility": {
+        "must_have_outstanding_b2b_invoices": true,
+        "min_invoice_value_gbp": 5000,
+        "b2b_invoices_only": true
+      },
+      "speed_of_access": "24–48 hours",
+      "estimated_cost": "1–3% of invoice value per month",
+      "xero_data_used": ["overdue_invoices", "invoice_values", "contact_types"],
+      "learn_more_url": "https://www.marketfinance.com/invoice-finance/",
+      "apply_url": "https://www.marketfinance.com/invoice-finance/"
+    }
+  ]
+}
