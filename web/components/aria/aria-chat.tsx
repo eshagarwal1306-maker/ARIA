@@ -25,6 +25,7 @@ import { MoneyPieChart } from "@/components/aria/money-pie-chart";
 import { MoneyBarChart } from "@/components/aria/money-bar-chart";
 import { SummaryPanel, type SummaryKind } from "@/components/aria/summary-panel";
 import { AriaIntro } from "@/components/aria/aria-intro";
+import { XeroAuthGate } from "@/components/aria/xero-auth-gate";
 import {
   DemoConnectFlow, hasCompletedDemoFlow, markDemoFlowComplete,
 } from "@/components/aria/demo-connect-flow";
@@ -2156,6 +2157,7 @@ export function AriaChat() {
   const [connectionId,   setConnectionId]   = useState<string | null>(null);
   const [initialMessages,setInitialMessages]= useState<UIMessage[] | null>(SHOW_CHAT ? null : []);
   const [showIntro, setShowIntro] = useState<boolean | null>(null);
+  const [showXeroAuth, setShowXeroAuth] = useState(false);
 
   useEffect(() => { setSessionId(getOrCreateSessionId()); }, []);
   useEffect(() => { setConnectionId(getOrCreateConnectionId()); }, []);
@@ -2183,7 +2185,18 @@ export function AriaChat() {
   }
 
   if (showIntro) {
-    return <AriaIntro onComplete={() => setShowIntro(false)} />;
+    return (
+      <AriaIntro
+        onComplete={() => {
+          setShowIntro(false);
+          setShowXeroAuth(true);
+        }}
+      />
+    );
+  }
+
+  if (showXeroAuth) {
+    return <XeroAuthGate onComplete={() => setShowXeroAuth(false)} />;
   }
 
   return <AriaInner sessionId={sessionId} connectionId={connectionId} initialMessages={initialMessages} />;

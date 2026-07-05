@@ -65,11 +65,11 @@ export const ARIA_STATS = [
 export const ARIA_INTRO_KEY = "aria_intro_v2";
 
 export function hasSeenAriaIntro(): boolean {
-  if (typeof window === "undefined") return true;
-  return localStorage.getItem(ARIA_INTRO_KEY) === "1";
+  if (typeof window === "undefined") return false;
+  return sessionStorage.getItem(ARIA_INTRO_KEY) === "1";
 }
 
 export function markAriaIntroComplete(): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(ARIA_INTRO_KEY, "1");
+  sessionStorage.setItem(ARIA_INTRO_KEY, "1");
 }
