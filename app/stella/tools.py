@@ -92,6 +92,27 @@ async def build_financial_profile() -> str:
             "estimated_annual_revenue": round(revenue, 2),
             "estimated_annual_expenses": round(total_expenses, 2),
         }
+        # Line-item expense breakdown for grant qualifying-spend estimates
+        expense_lines: list[dict[str, Any]] = []
+        if pl.reports:
+            for row in pl.reports[0].rows or []:
+                if not row.title or "expense" not in row.title.lower():
+                    continue
+                for r in row.rows or []:
+                    cells = r.cells or []
+                    if len(cells) < 2:
+                        continue
+                    name = str(cells[0].value or "").strip()
+                    try:
+                        amount = abs(float(cells[-1].value or 0))
+                    except (ValueError, TypeError):
+                        continue
+                    if name and amount > 0 and name.lower() not in ("total", "total expenses"):
+                        expense_lines.append({"name": name, "amount": round(amount, 2)})
+        if expense_lines:
+            profile["financials"]["expense_breakdown"] = sorted(
+                expense_lines, key=lambda x: x["amount"], reverse=True
+            )[:25]
     except Exception as e:
         profile["financials_error"] = str(e)
 

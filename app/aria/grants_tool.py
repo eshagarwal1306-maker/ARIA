@@ -28,7 +28,7 @@ GRANT_SOURCES = {
             "id": "innovate_uk_smart",
             "name": "Innovate UK Smart Grants",
             "funder": "Innovate UK / UKRI",
-            "description": "Open competitive grants for businesses developing genuinely innovative, disruptive ideas with significant commercial potential.",
+            "description": "Competitive grants for businesses developing genuinely innovative, disruptive ideas with significant commercial potential. Awards vary by round — typically £25k–£500k.",
             "max_value_gbp": 500_000,
             "typical_value_gbp": 100_000,
             "eligibility": {
@@ -43,14 +43,15 @@ GRANT_SOURCES = {
             "category": "innovation_grant",
             "source_url": "https://www.ukri.org/councils/innovate-uk/",
             "apply_url": "https://apply-for-innovation-funding.service.gov.uk/",
+            "portal_url": "https://apply-for-innovation-funding.service.gov.uk/",
         },
         {
             "id": "ukri_edge_fund",
             "name": "UKRI Edge Fund",
             "funder": "UKRI",
-            "description": "For UK SMEs developing breakthrough technologies in AI, biotech, clean energy, and advanced manufacturing.",
+            "description": "For UK SMEs developing breakthrough technologies in AI, biotech, clean energy, and advanced manufacturing. Competitive — check current rounds on UKRI.",
             "max_value_gbp": 2_000_000,
-            "typical_value_gbp": 350_000,
+            "typical_value_gbp": None,
             "eligibility": {
                 "min_employees": 1,
                 "max_employees": 250,
@@ -63,6 +64,7 @@ GRANT_SOURCES = {
             "category": "innovation_grant",
             "source_url": "https://www.ukri.org/",
             "apply_url": "https://www.ukri.org/opportunity/",
+            "portal_url": "https://www.ukri.org/opportunity/",
         },
         {
             "id": "gov_uk_find_a_grant",
@@ -81,6 +83,7 @@ GRANT_SOURCES = {
             "category": "government_grant",
             "source_url": "https://www.find-government-grants.service.gov.uk/",
             "apply_url": "https://www.find-government-grants.service.gov.uk/grants",
+            "portal_url": "https://www.find-government-grants.service.gov.uk/grants",
         },
         {
             "id": "gbf_growth_finance",
@@ -100,15 +103,16 @@ GRANT_SOURCES = {
             "difficulty": "MEDIUM",
             "category": "government_loan",
             "source_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
-            "apply_url": "https://www.british-business-bank.co.uk/finance-hub/find-a-finance-provider/",
+            "apply_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
+            "portal_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
         },
         {
             "id": "seed_enterprise_scheme",
             "name": "SEIS — Seed Enterprise Investment Scheme",
             "funder": "HMRC",
-            "description": "Allows UK startups to raise up to £250,000 from investors who receive 50% income tax relief. Makes fundraising dramatically easier.",
+            "description": "Tax relief scheme for investors in early-stage UK companies. You can raise up to £250,000 — not a grant; investors get 50% income tax relief on their investment.",
             "max_value_gbp": 250_000,
-            "typical_value_gbp": 150_000,
+            "typical_value_gbp": None,
             "eligibility": {
                 "max_employees": 25,
                 "max_assets_gbp": 350_000,
@@ -116,38 +120,40 @@ GRANT_SOURCES = {
                 "must_be_uk": True,
                 "company_types": ["limited_company"],
             },
-            "timing": "Rolling — apply for Advance Assurance first",
+            "timing": "Rolling — apply for advance assurance first",
             "difficulty": "MEDIUM",
             "category": "investment_scheme",
-            "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme",
-            "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-use-seis-to-raise-money-for-your-company",
+            "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-raise-money-by-offering-tax-reliefs-to-investors",
+            "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
+            "portal_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
         },
         {
             "id": "eis_enterprise_scheme",
             "name": "EIS — Enterprise Investment Scheme",
             "funder": "HMRC",
-            "description": "Raises up to £12M from investors with 30% income tax relief. For growing UK companies beyond SEIS.",
-            "max_value_gbp": 12_000_000,
-            "typical_value_gbp": 500_000,
+            "description": "Tax relief scheme for investors in growing UK companies. Lifetime raise limit is £24M (EIS + VCT combined); investors get 30% income tax relief — not guaranteed funding.",
+            "max_value_gbp": 24_000_000,
+            "typical_value_gbp": None,
             "eligibility": {
                 "max_employees": 250,
                 "max_assets_gbp": 15_000_000,
                 "must_be_uk": True,
                 "company_types": ["limited_company"],
             },
-            "timing": "Rolling",
+            "timing": "Rolling — apply for advance assurance first",
             "difficulty": "MEDIUM",
             "category": "investment_scheme",
-            "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-enterprise-investment-scheme",
-            "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-use-eis-to-raise-money-for-your-company",
+            "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-raise-money-by-offering-tax-reliefs-to-investors",
+            "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
+            "portal_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
         },
         {
             "id": "creative_industry_tax",
             "name": "Creative Industries Tax Relief",
             "funder": "HMRC",
-            "description": "Tax relief for UK companies in games, film, TV, animation, theatre, and music. Can claim back 20-45% of qualifying production costs.",
+            "description": "Tax relief for UK companies in games, film, TV, animation, theatre, and music. Can claim back 20–45% of qualifying production costs via your corporation tax return.",
             "max_value_gbp": None,
-            "typical_value_gbp": 30_000,
+            "typical_value_gbp": None,
             "eligibility": {
                 "sectors": ["games", "film", "tv", "animation", "theatre", "music", "publishing"],
                 "must_be_uk": True,
@@ -157,7 +163,8 @@ GRANT_SOURCES = {
             "difficulty": "MEDIUM",
             "category": "tax_relief",
             "source_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
-            "apply_url": "https://www.gov.uk/guidance/claim-creative-industries-tax-reliefs-for-corporation-tax",
+            "apply_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
+            "portal_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
         },
         {
             "id": "patent_box",
@@ -165,7 +172,7 @@ GRANT_SOURCES = {
             "funder": "HMRC",
             "description": "Reduces corporation tax to 10% on profits earned from patented inventions. Often combined with R&D Tax Credits.",
             "max_value_gbp": None,
-            "typical_value_gbp": 20_000,
+            "typical_value_gbp": None,
             "eligibility": {
                 "must_hold_patent": True,
                 "sectors": ["tech", "engineering", "pharma", "manufacturing"],
@@ -176,7 +183,8 @@ GRANT_SOURCES = {
             "difficulty": "HIGH",
             "category": "tax_relief",
             "source_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
-            "apply_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box#how-to-claim",
+            "apply_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
+            "portal_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
         },
         {
             "id": "national_living_wage_uplift",
@@ -195,6 +203,7 @@ GRANT_SOURCES = {
             "category": "tax_relief",
             "source_url": "https://www.gov.uk/claim-employment-allowance",
             "apply_url": "https://go.xero.com/Payroll/Settings/Employer",
+            "portal_url": "https://www.gov.uk/claim-employment-allowance",
         },
     ],
     "EU": [
@@ -253,7 +262,7 @@ GRANT_SOURCES = {
             "difficulty": "MEDIUM",
             "category": "international_fund",
             "source_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
-            "apply_url": "https://www.ifc.org/en/contact",
+            "apply_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
         },
     ],
 }
@@ -289,7 +298,18 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
     country_code = org.get("country_code", "GB").upper()
     annual_revenue = financials.get("estimated_annual_revenue", 0) or 0
     annual_expenses = financials.get("estimated_annual_expenses", 0) or 0
-    employee_count = payroll.get("employee_count", 0) if isinstance(payroll, dict) else 0
+    if isinstance(payroll, dict):
+        employee_count = (
+            payroll.get("employee_count")
+            or payroll.get("total_employees")
+            or payroll.get("post_june_2026_hire_count")
+            or 0
+        )
+    else:
+        employee_count = 0
+    payroll_unknown = employee_count == 0 and bool(
+        profile.get("payroll_error") or (isinstance(payroll, dict) and payroll.get("available") is False)
+    )
     company_name = org.get("name", "Your Company")
     org_type = org.get("organisation_type", "COMPANY")
 
@@ -313,9 +333,14 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
             reasons_pass: list[str] = []
             reasons_fail: list[str] = []
 
-            # Employee check
+            # Employee check — skip hard-fail when payroll data unavailable (Xero 403 etc.)
             if "min_employees" in el and employee_count < el["min_employees"]:
-                reasons_fail.append(f"Need ≥{el['min_employees']} employees (you have {employee_count})")
+                if payroll_unknown:
+                    reasons_pass.append(
+                        f"Employee count unavailable in Xero — scheme typically needs ≥{el['min_employees']}"
+                    )
+                else:
+                    reasons_fail.append(f"Need ≥{el['min_employees']} employees (you have {employee_count})")
             if "max_employees" in el and employee_count > el["max_employees"]:
                 reasons_fail.append(f"Need ≤{el['max_employees']} employees (you have {employee_count})")
 
@@ -329,6 +354,10 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
             if el.get("must_be_uk") and country_code != "GB":
                 reasons_fail.append("UK-registered company required")
 
+            # Developing-market funds not for UK companies
+            if el.get("regions") == ["developing_markets"] and country_code == "GB":
+                reasons_fail.append("UK businesses — use British Business Bank / UK schemes instead")
+
             # Organisation type
             if "company_types" in el and el["company_types"] != ["all"]:
                 if org_type.lower() not in [ct.lower() for ct in el["company_types"]]:
@@ -338,6 +367,22 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
             # Passes all hard checks?
             eligible = len(reasons_fail) == 0
 
+            # Confidence: how sure we are this grant fits (from Xero data + rule checks)
+            conf = 45
+            if eligible:
+                conf += 25
+            conf += min(20, len(reasons_pass) * 4)
+            conf -= len(reasons_fail) * 15
+            if grant.get("typical_value_gbp"):
+                conf += 5
+            if payroll_unknown:
+                conf -= 8
+            confidence_pct = max(12, min(92, conf))
+
+            apply_u = grant.get("portal_url") or grant.get("apply_url", "") or ""
+            src_u = grant.get("source_url", "") or ""
+            canonical_url = apply_u if apply_u and apply_u != "#" else src_u
+
             entry = {
                 "id": grant["id"],
                 "name": grant["name"],
@@ -346,11 +391,13 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
                 "category": grant["category"],
                 "difficulty": grant.get("difficulty", "MEDIUM"),
                 "eligible": eligible,
+                "confidence_pct": confidence_pct,
                 "eligibility_reasons": reasons_pass,
                 "eligibility_blockers": reasons_fail,
                 "timing": grant.get("timing", ""),
-                "source_url": grant.get("source_url", ""),
-                "apply_url": grant.get("apply_url", ""),
+                "source_url": src_u,
+                "apply_url": apply_u,
+                "canonical_url": canonical_url,
                 "pool": pool_key,
             }
 
@@ -371,6 +418,16 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
         -(g.get("typical_value_gbp") or g.get("typical_value_eur") or g.get("typical_value_usd") or 0)
     ))
 
+    total_searched = sum(len(GRANT_SOURCES.get(p, [])) for p in pools_to_search)
+    sources_catalog = []
+    funder_counts: dict[str, int] = {}
+    for pool_key in pools_to_search:
+        for grant in GRANT_SOURCES.get(pool_key, []):
+            funder = grant.get("funder", "Unknown")
+            funder_counts[funder] = funder_counts.get(funder, 0) + 1
+    for name, count in sorted(funder_counts.items(), key=lambda x: -x[1]):
+        sources_catalog.append({"name": name, "programmes": count})
+
     return tool_result(
         company=company_name,
         country=country_code,
@@ -379,8 +436,15 @@ async def search_grants_and_funding(financial_profile_json: str) -> str:
         annual_revenue_gbp=annual_revenue,
         grants_matched=len(matched),
         grants_considered=len(considered),
+        total_programmes_searched=total_searched,
+        sources_catalog=sources_catalog,
+        data_note=(
+            f"Curated database of {total_searched} programmes from UKRI, HMRC, British Business Bank, "
+            "GOV.UK Find a Grant, and regional pools — not a live scrape of every open competition. "
+            "HMRC statutory entitlements (R&D credits, Employment Allowance, etc.) are scanned separately in Entitlements."
+        ),
         matched_grants=matched,
         considered_grants=[g for g in considered if not g["eligibility_blockers"] or len(g["eligibility_blockers"]) == 1],
         scan_date=str(today),
-        audit=f"Searched {sum(len(GRANT_SOURCES.get(p, [])) for p in pools_to_search)} grants across {pools_to_search}. {len(matched)} eligible, {len(considered)} near-miss.",
+        audit=f"Searched {total_searched} grants across {pools_to_search}. {len(matched)} eligible, {len(considered)} near-miss.",
     )

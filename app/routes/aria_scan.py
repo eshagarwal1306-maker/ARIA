@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.aria.orchestrator import run_full_scan
 from app.aria.scan_cache import get_full_snapshot, cache_age_minutes, invalidate_cache
-from app.aria.application_tool import draft_grant_application
+from app.aria.application_tool import draft_grant_application, precompute_grant_drafts
 from app.session_context import bind_request_context, reset_request_context
 
 router = APIRouter(prefix="/api/aria", tags=["aria"])
@@ -100,6 +100,9 @@ async def get_grant_draft(
     """
     bind_request_context(connection_id, connection_id)
     try:
+        snapshot = get_full_snapshot(connection_id)
+        if snapshot and snapshot.get("grant_drafts", {}).get(grant_id):
+            return JSONResponse(snapshot["grant_drafts"][grant_id])
         result_json = await draft_grant_application.fn(
             grant_id=grant_id,
             connection_id=connection_id,

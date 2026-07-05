@@ -123,6 +123,12 @@ async def run_full_scan(
             raw = await _call(search_grants_and_funding)(financial_profile_json=profile_json)
             grants_data = json.loads(raw)
             save_cache(connection_id, {"grants": grants_data})
+            try:
+                drafts = await precompute_grant_drafts(connection_id)
+                if drafts:
+                    save_cache(connection_id, {"grant_drafts": drafts})
+            except Exception:
+                pass
             yield {"step": "grants", "status": "done", "cached": False, "cache_age_minutes": 0, "data": grants_data}
         except Exception as e:
             yield {"step": "grants", "status": "error", "cached": False,
