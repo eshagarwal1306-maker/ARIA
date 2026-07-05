@@ -203,14 +203,6 @@ function grantPoolTotal(grants: GrantResult | null): number {
   return summableGrants(grants, 99).reduce((s, g) => s + (g.typical_value_gbp ?? 0), 0);
 }
 
-function dedupeUrl(a?: string | null, b?: string | null) {
-  const clean = (u?: string | null) => u && u !== "#" ? u : null;
-  const urlA = clean(a);
-  const urlB = clean(b);
-  if (urlA && urlB && urlA === urlB) return { primary: urlA, secondary: null };
-  return { primary: urlA ?? urlB, secondary: urlA && urlB && urlA !== urlB ? urlB : null };
-}
-
 function xeroLink(id: string) {
   return `https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID=${id}`;
 }
@@ -525,7 +517,6 @@ function EntitlementCard({ opp, onAction, onHowToClaim, onStartJourney, onAIAppl
 }) {
   const [expanded, setExpanded] = useState(false);
   const m = catStyle(opp.category);
-  const urls = dedupeUrl(opp.application_url, opp.learn_more_url);
   return (
     <div className={`rounded-2xl border overflow-hidden transition-colors ${
       applyInsight ? "border-indigo-500/35 bg-indigo-950/20" : `${m.border} bg-zinc-900/60`
@@ -596,18 +587,6 @@ function EntitlementCard({ opp, onAction, onHowToClaim, onStartJourney, onAIAppl
             <Zap className="size-3" />
             {opp.category === "legal_entitlement" ? "How to claim interest" : "How to claim"}
           </button>
-          {urls.primary && (
-            <a href={urls.primary} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300 border border-zinc-800 rounded-lg px-2.5 py-1.5">
-              {urls.secondary ? "Apply" : "Official guidance"} <ExternalLink className="size-3" />
-            </a>
-          )}
-          {urls.secondary && (
-            <a href={urls.secondary} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-zinc-600 hover:text-zinc-400">
-              GOV.UK guidance <ExternalLink className="size-3" />
-            </a>
-          )}
           <button onClick={() => setExpanded(!expanded)} className="ml-auto text-zinc-700 hover:text-zinc-500">
             {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
           </button>

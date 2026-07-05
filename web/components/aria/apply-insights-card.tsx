@@ -141,20 +141,14 @@ export function ApplyInsightsCard({
         </div>
 
         <div className="flex flex-wrap gap-2 pt-0.5">
-          <div className="relative">
-            <ArrowUpRight
-              className="absolute -top-6 left-1/2 size-5 text-red-500 animate-bounce pointer-events-none"
-              style={{ transform: "translateX(-50%) rotate(180deg)" }}
-            />
-            <a
-              href={insight.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-[10px] font-bold text-white"
-            >
-              Official site <ExternalLink className="size-3" />
-            </a>
-          </div>
+          <a
+            href={insight.officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-[10px] font-bold text-white"
+          >
+            Official site <ExternalLink className="size-3" />
+          </a>
           <button
             type="button"
             onClick={onRerun}
