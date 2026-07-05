@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Voca — Xero by voice",
-  description: "Voice-first Xero setup and operation agent",
+  title: "ARIA — Financial orchestrator for Xero",
+  description:
+    "ARIA connects Xero, orchestrates specialist agents, and finds what UK SMBs are owed and can apply for — with Apply with AI on GOV.UK.",
 };
 
 export default function RootLayout({

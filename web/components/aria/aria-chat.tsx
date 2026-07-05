@@ -24,6 +24,11 @@ import { ClaimHowTo, buildClaimSteps } from "@/components/aria/claim-how-to";
 import { MoneyPieChart } from "@/components/aria/money-pie-chart";
 import { MoneyBarChart } from "@/components/aria/money-bar-chart";
 import { SummaryPanel, type SummaryKind } from "@/components/aria/summary-panel";
+import { AriaIntro } from "@/components/aria/aria-intro";
+import {
+  DemoConnectFlow, hasCompletedDemoFlow, markDemoFlowComplete,
+} from "@/components/aria/demo-connect-flow";
+import { ARIA_NAME, ARIA_SUBTITLE, hasSeenAriaIntro } from "@/lib/aria-brand";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -283,7 +288,7 @@ function BigReveal({
       </div>
 
       <p className="text-[11px] font-bold uppercase tracking-widest text-violet-400/50 mb-8 z-10">
-        Aria has finished scanning {scan ? "your business" : "…"}
+        {ARIA_NAME} has finished scanning {scan ? "your business" : "…"}
       </p>
 
       {/* Three counters — collapse on summing */}
@@ -466,7 +471,7 @@ function ScanOverlay({ steps, companyName }: {
             <Sparkles className="size-5 text-violet-400" />
           </div>
           <div>
-            <p className="text-sm font-bold text-white">Aria is investigating</p>
+            <p className="text-sm font-bold text-white">{ARIA_NAME} is investigating</p>
             <p className="text-xs text-zinc-500">{companyName ?? "your business"}</p>
           </div>
         </div>
@@ -1335,7 +1340,7 @@ interface ScanState {
   scanning: boolean; cacheAge: number | null; fromCache: boolean;
 }
 
-function useScan(connectionId: string, sessionId: string) {
+function useScan(connectionId: string, sessionId: string, autoScanEnabled: boolean) {
   const [state, setState] = useState<ScanState>({
     profile: null, entitlements: null, grants: null, cash: null,
     steps: STEP_META.map(s => ({ ...s, status: "pending", cached: false })),
@@ -1413,8 +1418,9 @@ function useScan(connectionId: string, sessionId: string) {
     }
   }, [connectionId, sessionId]); // stable — connectionId and sessionId don't change
 
-  // Load cached scan on mount + hydrate dashboard without waiting for a fresh scan
+  // Load cached scan on mount — only when demo flow already completed this session
   useEffect(() => {
+    if (!autoScanEnabled) return;
     let cancelled = false;
     (async () => {
       try {
@@ -1422,14 +1428,13 @@ function useScan(connectionId: string, sessionId: string) {
         const data = await res.json();
         if (cancelled || !data.full_cache) return;
         setState(s => ({ ...s, cacheAge: data.age_minutes }));
-        // Triggers cache_hit SSE — instant dashboard populate
         void runScan(false);
       } catch {
         // ignore
       }
     })();
     return () => { cancelled = true; };
-  }, [connectionId, runScan]);
+  }, [connectionId, runScan, autoScanEnabled]);
 
   return { ...state, runScan };
 }
@@ -1442,7 +1447,10 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const [input, setInput] = useState("");
   const [xeroConnected, setXeroConnected] = useState(false);
   const [backendOffline, setBackendOffline] = useState(false);
-  // Use a ref to guard the one-time auto-scan, never store in state to avoid loops
+  const [showDemoFlow, setShowDemoFlow] = useState(true);
+  useEffect(() => {
+    if (hasCompletedDemoFlow()) setShowDemoFlow(false);
+  }, []);
   const didAutoScanRef = useRef(false);
   const [showReveal, setShowReveal] = useState(false);
   const [revealDismissed, setRevealDismissed] = useState(false);
@@ -1457,7 +1465,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
   const { profile, entitlements: scan, grants, cash, steps, scanning, cacheAge, fromCache, runScan } =
-    useScan(connectionId, sessionId);
+    useScan(connectionId, sessionId, !showDemoFlow);
 
   const hasResults = !!(scan || grants || cash);
   const companyName = getProfileInner(profile as Record<string, unknown> | null)?.organisation as { name?: string } | undefined;
@@ -1548,7 +1556,8 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
         setBackendOffline(false);
         const connected = Boolean(data.connected);
         setXeroConnected(connected);
-        if (connected && !didAutoScanRef.current) {
+        // Scan starts via DemoConnectFlow after intro — not immediately here
+        if (connected && !showDemoFlow && !didAutoScanRef.current) {
           didAutoScanRef.current = true;
           setTimeout(() => runScan(false), 300);
         }
@@ -1561,7 +1570,16 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
       window.history.replaceState({}, "", "/aria");
     }
     return () => { cancelled = true; };
-  }, [connectionId, sessionId, runScan]);
+  }, [connectionId, sessionId, runScan, showDemoFlow]);
+
+  const handleDemoFlowComplete = useCallback(() => {
+    markDemoFlowComplete();
+    setShowDemoFlow(false);
+  }, []);
+
+  const handleDemoBeginScan = useCallback(() => {
+    runScan(false);
+  }, [runScan]);
 
   const handleSend = useCallback((text: string) => {
     if (!text.trim() || isChatLoading) return;
@@ -1601,8 +1619,22 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
 
   return (
     <>
-      {/* Scanning overlay (only while scan is running, before first result) */}
-      {scanning && !hasResults && (
+      {showDemoFlow && (
+        <DemoConnectFlow
+          connectionId={connectionId}
+          xeroConnected={xeroConnected}
+          backendOffline={backendOffline}
+          profile={profile as Record<string, unknown> | null}
+          scanning={scanning}
+          hasResults={hasResults}
+          steps={steps}
+          onBeginScan={handleDemoBeginScan}
+          onComplete={handleDemoFlowComplete}
+        />
+      )}
+
+      {/* Scanning overlay — after demo flow, during full scan */}
+      {scanning && !hasResults && !showDemoFlow && (
         <ScanOverlay steps={steps} companyName={companyNameStr} />
       )}
 
@@ -1624,13 +1656,13 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-white">Aria</h1>
+                <h1 className="text-sm font-bold tracking-[0.15em] text-white">{ARIA_NAME}</h1>
                 {companyNameStr && <span className="text-xs text-zinc-600">— {companyNameStr}</span>}
                 <span className="text-[9px] font-semibold uppercase tracking-wider text-violet-400/70 border border-violet-500/20 bg-violet-500/10 px-1.5 py-0.5 rounded-full">
-                  Financial Intelligence
+                  Orchestrator
                 </span>
               </div>
-              <p className="text-xs text-zinc-500">4-step CFO scan · HMRC · UK/EU/Global grants · Cash runway</p>
+              <p className="text-xs text-zinc-500">{ARIA_SUBTITLE} · HMRC · Grants · Cash</p>
             </div>
             <div className="flex items-center gap-2">
               {xeroConnected ? (
@@ -1673,7 +1705,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                 </div>
                 <h2 className="text-xl font-bold text-white">Backend not running</h2>
                 <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-                  Xero may already be connected, but Aria needs the Python API on port 8000 to load your scan.
+                  Xero may already be connected, but {ARIA_NAME} needs the Python API on port 8000 to load your scan.
                   Start it in a terminal, then refresh this page.
                 </p>
                 <code className="mt-4 block rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-left text-[11px] text-zinc-300">
@@ -1714,14 +1746,14 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                 <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/20 to-blue-600/10 ring-1 ring-violet-500/20">
                   <Sparkles className="size-8 text-violet-400" />
                 </div>
-                <h2 className="text-2xl font-bold text-white">Meet Aria.</h2>
+                <h2 className="text-2xl font-bold text-white">Meet {ARIA_NAME}.</h2>
                 <p className="mt-2 text-sm text-zinc-400 max-w-sm leading-relaxed">
-                  Your forensic CFO. Connect Xero and Aria runs a 4-step investigation across HMRC entitlements,
+                  {ARIA_SUBTITLE}. Connect Xero and {ARIA_NAME} orchestrates a 4-step investigation — HMRC entitlements,
                   global grants, and your exact cash position — all from live Xero data.
                 </p>
                 <a href={`/api/xero/connect?connection_id=${connectionId}`}
                   className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-500 transition-colors shadow-lg shadow-violet-500/20">
-                  <Link2 className="size-4" /> Connect Xero — Aria scans instantly
+                  <Link2 className="size-4" /> Connect Xero — {ARIA_NAME} scans instantly
                 </a>
               </div>
             )}
@@ -2123,9 +2155,11 @@ export function AriaChat() {
   const [sessionId,      setSessionId]      = useState<string | null>(null);
   const [connectionId,   setConnectionId]   = useState<string | null>(null);
   const [initialMessages,setInitialMessages]= useState<UIMessage[] | null>(SHOW_CHAT ? null : []);
+  const [showIntro, setShowIntro] = useState<boolean | null>(null);
 
   useEffect(() => { setSessionId(getOrCreateSessionId()); }, []);
   useEffect(() => { setConnectionId(getOrCreateConnectionId()); }, []);
+  useEffect(() => { setShowIntro(!hasSeenAriaIntro()); }, []);
   useEffect(() => {
     if (!SHOW_CHAT || !sessionId) return;
     let cancelled = false;
@@ -2138,14 +2172,19 @@ export function AriaChat() {
     return () => { cancelled = true; };
   }, [sessionId]);
 
-  if (!sessionId || !connectionId || initialMessages === null) {
+  if (!sessionId || !connectionId || initialMessages === null || showIntro === null) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <div className="flex items-center gap-2 text-sm text-zinc-500">
-          <span className="size-2 animate-pulse rounded-full bg-violet-500" /> Loading Aria…
+          <span className="size-2 animate-pulse rounded-full bg-violet-500" /> Loading {ARIA_NAME}…
         </div>
       </div>
     );
   }
+
+  if (showIntro) {
+    return <AriaIntro onComplete={() => setShowIntro(false)} />;
+  }
+
   return <AriaInner sessionId={sessionId} connectionId={connectionId} initialMessages={initialMessages} />;
 }
