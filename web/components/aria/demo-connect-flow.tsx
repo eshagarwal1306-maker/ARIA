@@ -68,10 +68,12 @@ export function DemoConnectFlow({
     if (phase === "reading" && profile) setPhase("region");
   }, [phase, profile]);
 
-  // After region reveal, move to full scan view
+  // After region reveal, move to full scan view (2s longer than before, or on click)
+  const advanceToScanning = () => setPhase("scanning");
+
   useEffect(() => {
     if (phase !== "region") return;
-    const t = setTimeout(() => setPhase("scanning"), 2800);
+    const t = setTimeout(advanceToScanning, 4800);
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -183,6 +185,13 @@ export function DemoConnectFlow({
               {ARIA_NAME} will now run the <strong className="text-violet-300">UK rules engine</strong> — HMRC
               entitlements, GOV.UK grants, and cash runway.
             </p>
+            <button
+              type="button"
+              onClick={advanceToScanning}
+              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-violet-500/25 hover:opacity-90 transition-opacity"
+            >
+              Continue — start full scan
+            </button>
           </div>
         )}
 

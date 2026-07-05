@@ -64,6 +64,15 @@ export const ARIA_STATS = [
 
 export const ARIA_INTRO_KEY = "aria_intro_v2";
 
+/** Clear all intro/demo skip flags — call on /aria load so the full story always replays. */
+export function resetAriaDemoSession(): void {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(ARIA_INTRO_KEY);
+  sessionStorage.removeItem("aria_demo_flow_v1");
+  sessionStorage.removeItem("aria_intro_complete");
+  localStorage.removeItem("aria_intro_complete");
+}
+
 export function hasSeenAriaIntro(): boolean {
   if (typeof window === "undefined") return false;
   return sessionStorage.getItem(ARIA_INTRO_KEY) === "1";

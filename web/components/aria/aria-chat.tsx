@@ -29,7 +29,13 @@ import { XeroAuthGate } from "@/components/aria/xero-auth-gate";
 import {
   DemoConnectFlow, hasCompletedDemoFlow, markDemoFlowComplete,
 } from "@/components/aria/demo-connect-flow";
-import { ARIA_NAME, ARIA_SUBTITLE, hasSeenAriaIntro } from "@/lib/aria-brand";
+import { ARIA_NAME, ARIA_SUBTITLE, resetAriaDemoSession } from "@/lib/aria-brand";
+import {
+  loadCompletedUrgentActions, markUrgentActionComplete,
+} from "@/lib/urgent-actions-storage";
+import {
+  UrgentActionsPanel, type UrgentActionItem,
+} from "@/components/aria/urgent-actions-panel";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1023,16 +1029,7 @@ function ChartsStrip({ scan, grants, cash }: { scan: ScanResult | null; grants: 
 
 // ─── Integrated dashboard panels (distributed across tabs) ───────────────────
 
-interface ActionItem {
-  id: string;
-  priority: number;
-  title: string;
-  detail: string;
-  value?: string;
-  color: string;
-  tab?: DashTab;
-  grantId?: string;
-}
+interface ActionItem extends UrgentActionItem {}
 
 function buildActionQueue(
   scan: ScanResult | null,
@@ -1048,9 +1045,9 @@ function buildActionQueue(
       id: "chase-ar",
       priority: 100,
       title: `Chase ${overdueCount} overdue invoice${overdueCount !== 1 ? "s" : ""}`,
-      detail: "Statutory interest may apply — draft chase emails via Aria",
+      detail: "Statutory interest may apply — act before more cash is trapped",
       value: fmt(overdue),
-      color: "text-amber-400",
+      accent: "red",
       tab: "cash",
     });
   }
@@ -1058,25 +1055,26 @@ function buildActionQueue(
   const topEnt = scan?.matched_entitlements?.[0];
   if (topEnt?.estimated_gbp_value) {
     items.push({
-      id: "top-ent",
-      priority: 90,
+      id: `ent-${topEnt.id}`,
+      priority: 95,
       title: `Claim ${topEnt.short_name}`,
       detail: topEnt.plain_english.slice(0, 80) + (topEnt.plain_english.length > 80 ? "…" : ""),
       value: fmt(topEnt.estimated_gbp_value),
-      color: "text-emerald-400",
+      accent: "emerald",
       tab: "entitlements",
+      entId: topEnt.id,
     });
   }
 
   const quickGrant = topGrantsForOverview(grants, 1)[0];
   if (quickGrant) {
     items.push({
-      id: "quick-grant",
-      priority: quickGrant.category === "tax_relief" ? 85 : 60,
+      id: `grant-${quickGrant.id}`,
+      priority: quickGrant.difficulty === "LOW" ? 88 : 65,
       title: quickGrant.difficulty === "LOW" ? `Quick win: ${quickGrant.name.split("—")[0].trim()}` : quickGrant.name.split("—")[0].trim(),
       detail: quickGrant.timing,
       value: quickGrant.typical_value_gbp ? fmt(quickGrant.typical_value_gbp) : undefined,
-      color: "text-violet-400",
+      accent: "violet",
       tab: "grants",
       grantId: quickGrant.id,
     });
@@ -1086,12 +1084,12 @@ function buildActionQueue(
   if (runwayAction) {
     items.push({
       id: "runway",
-      priority: 70,
+      priority: 72,
       title: runwayAction.description,
       detail: runwayAction.estimated_days_runway_gained
         ? `Could add ~${runwayAction.estimated_days_runway_gained} days runway`
-        : "Cash defence action",
-      color: "text-indigo-400",
+        : "Cash defence — act before runway tightens",
+      accent: "amber",
       tab: "cash",
     });
   }
@@ -1099,47 +1097,17 @@ function buildActionQueue(
   return items.sort((a, b) => b.priority - a.priority).slice(0, 4);
 }
 
-function ActionQueuePanel({ items, onGoTab, onAIApply, grants }: {
-  items: ActionItem[];
-  onGoTab: (tab: DashTab) => void;
-  onAIApply?: (grant: GrantItem) => void;
-  grants?: GrantItem[];
-}) {
-  if (!items.length) return null;
-  return (
-    <div className="rounded-2xl border border-violet-500/15 bg-gradient-to-br from-violet-950/30 to-zinc-900/40 overflow-hidden">
-      <div className="px-4 py-3 border-b border-white/[0.05]">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-violet-400/80">Priority actions</p>
-        <p className="text-[10px] text-zinc-600 mt-0.5">Ranked from your Xero scan — do these first</p>
-      </div>
-      <div className="divide-y divide-white/[0.04]">
-        {items.map((item, i) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => {
-              if (item.grantId && onAIApply && grants) {
-                const g = grants.find(x => x.id === item.grantId);
-                if (g) { onAIApply(g); return; }
-              }
-              if (item.tab) onGoTab(item.tab);
-            }}
-            className="w-full flex items-center gap-4 px-4 py-3.5 text-left hover:bg-white/[0.02] transition-colors group"
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-bold text-zinc-500 group-hover:bg-violet-500/20 group-hover:text-violet-400">
-              {i + 1}
-            </span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-zinc-200 truncate">{item.title}</p>
-              <p className="text-[11px] text-zinc-600 truncate">{item.detail}</p>
-            </div>
-            {item.value && <p className={`text-sm font-bold shrink-0 ${item.color}`}>{item.value}</p>}
-            <ArrowRight className="size-3.5 text-zinc-700 group-hover:text-violet-400 shrink-0" />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+function filterUrgentActions(
+  items: ActionItem[],
+  completed: Set<string>,
+  applyInsights: Record<string, StoredApplyInsights>,
+): ActionItem[] {
+  return items.filter(item => {
+    if (completed.has(item.id)) return false;
+    if (item.grantId && applyInsights[item.grantId]) return false;
+    if (item.entId && applyInsights[item.entId]) return false;
+    return true;
+  });
 }
 
 function PlTrendPanel({ profile }: { profile: Record<string, unknown> | null }) {
@@ -1462,6 +1430,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const applyReturnTabRef = useRef<DashTab>("grants");
   const [applyPanelKey, setApplyPanelKey] = useState(0);
   const [applyInsightsMap, setApplyInsightsMap] = useState<Record<string, StoredApplyInsights>>({});
+  const [completedUrgent, setCompletedUrgent] = useState<Set<string>>(() => new Set());
   const [openSummary, setOpenSummary] = useState<SummaryKind | null>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
@@ -1483,6 +1452,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
 
   useEffect(() => {
     setApplyInsightsMap(loadApplyInsights(connectionId));
+    setCompletedUrgent(loadCompletedUrgentActions(connectionId));
   }, [connectionId]);
 
   const handleApplyComplete = useCallback((insights: StoredApplyInsights) => {
@@ -1500,6 +1470,23 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
     applyReturnTabRef.current = "entitlements";
     setOpenAIApply(opportunityToApplyTarget(opp));
   }, []);
+
+  const handleUrgentAction = useCallback((item: UrgentActionItem) => {
+    if (item.grantId) {
+      const g = grants?.matched_grants.find(x => x.id === item.grantId);
+      if (g) { openGrantApply(g); return; }
+    }
+    if (item.entId) {
+      const e = scan?.matched_entitlements.find(x => x.id === item.entId);
+      if (e) { openEntitlementApply(e); return; }
+    }
+    if (item.tab) setActiveTab(item.tab);
+  }, [grants, scan, openGrantApply, openEntitlementApply]);
+
+  const handleUrgentMarkDone = useCallback((actionId: string) => {
+    markUrgentActionComplete(connectionId, actionId);
+    setCompletedUrgent(prev => new Set([...prev, actionId]));
+  }, [connectionId]);
 
   const handleRerunApply = useCallback((target: ApplyTarget) => {
     setOpenAIApply(null);
@@ -1617,6 +1604,11 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const cashInBank = getCashInBank(cash);
   const totalAR = getCashflowTotal(cash);
   const bills90d = cash?.upcoming_payables?.total_due_90_days ?? 0;
+
+  const urgentItems = useMemo(
+    () => filterUrgentActions(buildActionQueue(scan, grants, cash), completedUrgent, applyInsightsMap),
+    [scan, grants, cash, completedUrgent, applyInsightsMap],
+  );
 
   return (
     <>
@@ -1858,11 +1850,10 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                         />
                       )}
                       <XeroKpiStrip profile={profile as Record<string, unknown> | null} scan={scan} cash={cash} />
-                      <ActionQueuePanel
-                        items={buildActionQueue(scan, grants, cash)}
-                        onGoTab={setActiveTab}
-                        onAIApply={openGrantApply}
-                        grants={grants?.matched_grants.filter(isDisplayableGrant)}
+                      <UrgentActionsPanel
+                        items={urgentItems}
+                        onAction={handleUrgentAction}
+                        onMarkDone={handleUrgentMarkDone}
                       />
                       <ChartsStrip scan={scan} grants={grants} cash={cash} />
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2156,33 +2147,24 @@ export function AriaChat() {
   const [sessionId,      setSessionId]      = useState<string | null>(null);
   const [connectionId,   setConnectionId]   = useState<string | null>(null);
   const [initialMessages,setInitialMessages]= useState<UIMessage[] | null>(SHOW_CHAT ? null : []);
-  const [showIntro, setShowIntro] = useState<boolean | null>(null);
+  const [showIntro, setShowIntro] = useState(true);
   const [showXeroAuth, setShowXeroAuth] = useState(false);
 
-  useEffect(() => { setSessionId(getOrCreateSessionId()); }, []);
-  useEffect(() => { setConnectionId(getOrCreateConnectionId()); }, []);
-  useEffect(() => { setShowIntro(!hasSeenAriaIntro()); }, []);
+  useEffect(() => {
+    resetAriaDemoSession();
+    setSessionId(getOrCreateSessionId());
+    setConnectionId(getOrCreateConnectionId());
+  }, []);
   useEffect(() => {
     if (!SHOW_CHAT || !sessionId) return;
     let cancelled = false;
     loadMessages(`aria-${sessionId}`).then(msgs => {
       if (cancelled) return;
-      // Strip tool parts to avoid duplicate-tool-id IntegrityError on replay
       const safe = msgs.filter(m => m.parts.every(p => !p.type.startsWith("tool-")));
       setInitialMessages(safe);
     });
     return () => { cancelled = true; };
   }, [sessionId]);
-
-  if (!sessionId || !connectionId || initialMessages === null || showIntro === null) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <div className="flex items-center gap-2 text-sm text-zinc-500">
-          <span className="size-2 animate-pulse rounded-full bg-violet-500" /> Loading {ARIA_NAME}…
-        </div>
-      </div>
-    );
-  }
 
   if (showIntro) {
     return (
@@ -2197,6 +2179,16 @@ export function AriaChat() {
 
   if (showXeroAuth) {
     return <XeroAuthGate onComplete={() => setShowXeroAuth(false)} />;
+  }
+
+  if (!sessionId || !connectionId || initialMessages === null) {
+    return (
+      <div className="flex flex-1 items-center justify-center min-h-screen bg-[#050506]">
+        <div className="flex items-center gap-2 text-sm text-zinc-500">
+          <span className="size-2 animate-pulse rounded-full bg-violet-500" /> Loading {ARIA_NAME}…
+        </div>
+      </div>
+    );
   }
 
   return <AriaInner sessionId={sessionId} connectionId={connectionId} initialMessages={initialMessages} />;
