@@ -13,7 +13,7 @@ import {
   getOrCreateSessionId, loadMessages, saveMessages,
 } from "@/lib/storage";
 import { shouldResubmitForToolApproval } from "@/lib/chat-auto-send";
-import { canAIApply, isDisplayableGrant } from "@/lib/grant-apply";
+import { canAIApply, canAIApplyEntitlement, grantToApplyTarget, isDisplayableGrant, opportunityToApplyTarget, type ApplyTarget } from "@/lib/grant-apply";
 import { GrantJourneyPanel } from "@/components/aria/grant-journey-panel";
 import { AIApplyPanel } from "@/components/aria/ai-apply-panel";
 import { ApplyInsightsCard, ApplySessionSummaryBanner } from "@/components/aria/apply-insights-card";
@@ -513,16 +513,23 @@ function ScanOverlay({ steps, companyName }: {
 
 // ─── Cards ────────────────────────────────────────────────────────────────────
 
-function EntitlementCard({ opp, onAction, onHowToClaim }: {
+function EntitlementCard({ opp, onAction, onHowToClaim, onStartJourney, onAIApply, applyInsight, onRerunApply, onDismissInsight }: {
   opp: Opportunity;
   onAction: (msg: string) => void;
   onHowToClaim: (opp: Opportunity) => void;
+  onStartJourney: (id: string, name: string) => void;
+  onAIApply: (opp: Opportunity) => void;
+  applyInsight?: StoredApplyInsights;
+  onRerunApply?: (opp: Opportunity) => void;
+  onDismissInsight?: (grantId: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const m = catStyle(opp.category);
   const urls = dedupeUrl(opp.application_url, opp.learn_more_url);
   return (
-    <div className={`rounded-2xl border ${m.border} bg-zinc-900/60 overflow-hidden`}>
+    <div className={`rounded-2xl border overflow-hidden transition-colors ${
+      applyInsight ? "border-indigo-500/35 bg-indigo-950/20" : `${m.border} bg-zinc-900/60`
+    }`}>
       <div className="px-5 py-5">
         {/* Top: badge + amount */}
         <div className="flex items-start justify-between gap-3 mb-3">
@@ -574,6 +581,16 @@ function EntitlementCard({ opp, onAction, onHowToClaim }: {
         )}
 
         <div className="mt-3 flex items-center gap-2 flex-wrap">
+          <button onClick={() => onStartJourney(opp.id, opp.name)}
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 transition-colors border border-violet-500/40">
+            <Sparkles className="size-3.5" /> Start application
+          </button>
+          {canAIApplyEntitlement(opp) && (
+            <button onClick={() => onAIApply(opp)}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white bg-emerald-700/70 hover:bg-emerald-600/80 transition-colors border border-emerald-500/30">
+              <Zap className="size-3.5" /> Apply with AI
+            </button>
+          )}
           <button onClick={() => onHowToClaim(opp)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white ${m.bg} border ${m.border} hover:opacity-90`}>
             <Zap className="size-3" />
@@ -595,6 +612,13 @@ function EntitlementCard({ opp, onAction, onHowToClaim }: {
             {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
           </button>
         </div>
+        {applyInsight && onRerunApply && onDismissInsight && (
+          <ApplyInsightsCard
+            insight={applyInsight}
+            onRerun={() => onRerunApply(opp)}
+            onDismiss={() => onDismissInsight(opp.id)}
+          />
+        )}
       </div>
       {expanded && (
         <div className="border-t border-white/[0.04] px-4 pb-3 pt-2.5 space-y-1">
@@ -1410,13 +1434,23 @@ function useScan(connectionId: string, sessionId: string) {
     }
   }, [connectionId, sessionId]); // stable — connectionId and sessionId don't change
 
-  // Load cache status on mount only
+  // Load cached scan on mount + hydrate dashboard without waiting for a fresh scan
   useEffect(() => {
-    fetch(`/api/aria/scan?connection_id=${encodeURIComponent(connectionId)}`)
-      .then(r => r.json())
-      .then(data => { if (data.full_cache) setState(s => ({ ...s, cacheAge: data.age_minutes })); })
-      .catch(() => {});
-  }, [connectionId]); // runs once per connectionId
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/aria/scan?connection_id=${encodeURIComponent(connectionId)}`);
+        const data = await res.json();
+        if (cancelled || !data.full_cache) return;
+        setState(s => ({ ...s, cacheAge: data.age_minutes }));
+        // Triggers cache_hit SSE — instant dashboard populate
+        void runScan(false);
+      } catch {
+        // ignore
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [connectionId, runScan]);
 
   return { ...state, runScan };
 }
@@ -1428,6 +1462,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
 }) {
   const [input, setInput] = useState("");
   const [xeroConnected, setXeroConnected] = useState(false);
+  const [backendOffline, setBackendOffline] = useState(false);
   // Use a ref to guard the one-time auto-scan, never store in state to avoid loops
   const didAutoScanRef = useRef(false);
   const [showReveal, setShowReveal] = useState(false);
@@ -1435,7 +1470,8 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const [activeTab, setActiveTab] = useState<DashTab>("overview");
   const [openJourney, setOpenJourney] = useState<{ id: string; name: string } | null>(null);
   const [openClaimHowTo, setOpenClaimHowTo] = useState<Opportunity | null>(null);
-  const [openAIApply, setOpenAIApply] = useState<GrantItem | null>(null);
+  const [openAIApply, setOpenAIApply] = useState<ApplyTarget | null>(null);
+  const applyReturnTabRef = useRef<DashTab>("grants");
   const [applyPanelKey, setApplyPanelKey] = useState(0);
   const [applyInsightsMap, setApplyInsightsMap] = useState<Record<string, StoredApplyInsights>>({});
   const [openSummary, setOpenSummary] = useState<SummaryKind | null>(null);
@@ -1464,13 +1500,23 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
   const handleApplyComplete = useCallback((insights: StoredApplyInsights) => {
     saveApplyInsight(connectionId, insights);
     setApplyInsightsMap(prev => ({ ...prev, [insights.grantId]: insights }));
-    setActiveTab("grants");
+    setActiveTab(applyReturnTabRef.current);
   }, [connectionId]);
 
-  const handleRerunApply = useCallback((grant: GrantItem) => {
+  const openGrantApply = useCallback((grant: GrantItem) => {
+    applyReturnTabRef.current = "grants";
+    setOpenAIApply(grantToApplyTarget(grant));
+  }, []);
+
+  const openEntitlementApply = useCallback((opp: Opportunity) => {
+    applyReturnTabRef.current = "entitlements";
+    setOpenAIApply(opportunityToApplyTarget(opp));
+  }, []);
+
+  const handleRerunApply = useCallback((target: ApplyTarget) => {
     setOpenAIApply(null);
     setApplyPanelKey(k => k + 1);
-    setTimeout(() => setOpenAIApply(grant), 50);
+    setTimeout(() => setOpenAIApply(target), 50);
   }, []);
 
   const handleDismissInsight = useCallback((grantId: string) => {
@@ -1506,27 +1552,37 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
     chatScrollRef.current?.scrollTo({ top: chatScrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
-  // One-time Xero check + auto-scan — stable, no state in deps
+  // Xero check + auto-scan when connected
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      const legacy = getLegacySessionIds(connectionId, sessionId);
-      const params = new URLSearchParams({ connection_id: connectionId, legacy_session_ids: legacy.join(",") });
-      const res = await fetch(`/api/xero/status?${params}`);
-      const connected = Boolean((await res.json()).connected);
-      if (cancelled) return;
-      setXeroConnected(connected);
-      if (connected && !didAutoScanRef.current) {
-        didAutoScanRef.current = true;
-        setTimeout(() => runScan(false), 600);
+      try {
+        const legacy = getLegacySessionIds(connectionId, sessionId);
+        const params = new URLSearchParams({ connection_id: connectionId, legacy_session_ids: legacy.join(",") });
+        const res = await fetch(`/api/xero/status?${params}`);
+        if (!res.ok) {
+          if (!cancelled) setBackendOffline(true);
+          return;
+        }
+        const data = await res.json();
+        if (cancelled) return;
+        setBackendOffline(false);
+        const connected = Boolean(data.connected);
+        setXeroConnected(connected);
+        if (connected && !didAutoScanRef.current) {
+          didAutoScanRef.current = true;
+          setTimeout(() => runScan(false), 300);
+        }
+      } catch {
+        if (!cancelled) setBackendOffline(true);
       }
     };
-    check().catch(() => {});
+    check();
     if (window.location.search.includes("xero=connected")) {
       window.history.replaceState({}, "", "/aria");
     }
     return () => { cancelled = true; };
-  }, []); // intentionally empty — runs once on mount only, connectionId/sessionId stable from parent
+  }, [connectionId, sessionId, runScan]);
 
   const handleSend = useCallback((text: string) => {
     if (!text.trim() || isChatLoading) return;
@@ -1630,8 +1686,51 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
           {/* Dashboard */}
           <div className="flex-1 overflow-y-auto">
 
+            {/* Backend offline — common cause of empty dashboard */}
+            {backendOffline && !hasResults && (
+              <div className="mx-auto max-w-md px-6 pt-16 pb-10 text-center">
+                <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/25 mx-auto">
+                  <AlertCircle className="size-8 text-amber-400" />
+                </div>
+                <h2 className="text-xl font-bold text-white">Backend not running</h2>
+                <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+                  Xero may already be connected, but Aria needs the Python API on port 8000 to load your scan.
+                  Start it in a terminal, then refresh this page.
+                </p>
+                <code className="mt-4 block rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-left text-[11px] text-zinc-300">
+                  .venv312/bin/uvicorn app.main:app --port 8000
+                </code>
+              </div>
+            )}
+
+            {/* Connected — scan loading */}
+            {!backendOffline && xeroConnected && !hasResults && scanning && (
+              <div className="flex flex-col items-center px-6 pt-16 pb-10 text-center">
+                <Loader2 className="size-10 text-violet-400 animate-spin mb-4" />
+                <h2 className="text-xl font-bold text-white">Xero connected — loading scan…</h2>
+                <p className="mt-2 text-sm text-zinc-400 max-w-sm">
+                  Pulling Demo Company data from cache. This usually takes a few seconds.
+                </p>
+              </div>
+            )}
+
+            {/* Connected but scan failed to load */}
+            {!backendOffline && xeroConnected && !hasResults && !scanning && (
+              <div className="flex flex-col items-center px-6 pt-16 pb-10 text-center">
+                <CheckCircle2 className="size-10 text-emerald-400 mb-4" />
+                <h2 className="text-xl font-bold text-white">Xero connected</h2>
+                <p className="mt-2 text-sm text-zinc-400 max-w-sm">
+                  Your dashboard is empty — run a scan to populate grants and entitlements.
+                </p>
+                <button onClick={() => runScan(true)}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-500 transition-colors">
+                  <RotateCcw className="size-4" /> Run scan now
+                </button>
+              </div>
+            )}
+
             {/* Not connected landing */}
-            {!xeroConnected && !hasResults && (
+            {!backendOffline && !xeroConnected && !hasResults && (
               <div className="flex flex-col items-center px-6 pt-16 pb-10 text-center">
                 <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/20 to-blue-600/10 ring-1 ring-violet-500/20">
                   <Sparkles className="size-8 text-violet-400" />
@@ -1750,7 +1849,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                       <ActionQueuePanel
                         items={buildActionQueue(scan, grants, cash)}
                         onGoTab={setActiveTab}
-                        onAIApply={setOpenAIApply}
+                        onAIApply={openGrantApply}
                         grants={grants?.matched_grants.filter(isDisplayableGrant)}
                       />
                       <ChartsStrip scan={scan} grants={grants} cash={cash} />
@@ -1801,18 +1900,18 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                                       connectionId={connectionId}
                                       onAction={handleSend}
                                       onStartJourney={(id, name) => setOpenJourney({ id, name })}
-                                      onAIApply={setOpenAIApply}
+                                      onAIApply={openGrantApply}
                                       applyInsights={applyInsightsMap}
-                                      onRerunApply={handleRerunApply}
+                                      onRerunApply={g => handleRerunApply(grantToApplyTarget(g))}
                                       onDismissInsight={handleDismissInsight} />
                                   ))}
                                   {other.map(g => (
                                     <GrantCard key={g.id} grant={g} connectionId={connectionId}
                                       onAction={handleSend}
                                       onStartJourney={(id, name) => setOpenJourney({ id, name })}
-                                      onAIApply={setOpenAIApply}
+                                      onAIApply={openGrantApply}
                                       applyInsight={applyInsightsMap[g.id]}
-                                      onRerunApply={handleRerunApply}
+                                      onRerunApply={g => handleRerunApply(grantToApplyTarget(g))}
                                       onDismissInsight={handleDismissInsight} />
                                   ))}
                                   <ConsideredGrantsSection grants={grants.considered_grants ?? []} />
@@ -1835,7 +1934,12 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
                           <div className="space-y-3">
                             {scan.matched_entitlements.map(opp => (
                               <EntitlementCard key={opp.id} opp={opp} onAction={handleSend}
-                                onHowToClaim={setOpenClaimHowTo} />
+                                onHowToClaim={setOpenClaimHowTo}
+                                onStartJourney={(id, name) => setOpenJourney({ id, name })}
+                                onAIApply={openEntitlementApply}
+                                applyInsight={applyInsightsMap[opp.id]}
+                                onRerunApply={o => handleRerunApply(opportunityToApplyTarget(o))}
+                                onDismissInsight={handleDismissInsight} />
                             ))}
                           </div>
                         </>
@@ -1998,15 +2102,15 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
           grant={{
             id: openAIApply.id,
             name: openAIApply.name,
-            apply_url: openAIApply.apply_url || openAIApply.canonical_url || openAIApply.source_url,
+            apply_url: openAIApply.apply_url,
             description: openAIApply.description,
             eligibility_reasons: openAIApply.eligibility_reasons,
             confidence_pct: openAIApply.confidence_pct,
           }}
           connectionId={connectionId}
-          onClose={() => { setOpenAIApply(null); setActiveTab("grants"); }}
+          onClose={() => { setOpenAIApply(null); setActiveTab(applyReturnTabRef.current); }}
           onComplete={handleApplyComplete}
-          onRerun={() => handleRerunApply(openAIApply)}
+          onRerun={() => openAIApply && handleRerunApply(openAIApply)}
         />
       )}
 
@@ -2017,7 +2121,7 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
           onGoToTab={setActiveTab}
           onAIApply={(g) => {
             const full = grants?.matched_grants.find(m => m.id === g.id);
-            if (full) setOpenAIApply(full);
+            if (full) openGrantApply(full);
           }}
           entitlementTotal={entitlementTotal}
           entitlements={scan?.matched_entitlements}
@@ -2039,12 +2143,12 @@ function AriaInner({ sessionId, connectionId, initialMessages }: {
 export function AriaChat() {
   const [sessionId,      setSessionId]      = useState<string | null>(null);
   const [connectionId,   setConnectionId]   = useState<string | null>(null);
-  const [initialMessages,setInitialMessages]= useState<UIMessage[] | null>(null);
+  const [initialMessages,setInitialMessages]= useState<UIMessage[] | null>(SHOW_CHAT ? null : []);
 
   useEffect(() => { setSessionId(getOrCreateSessionId()); }, []);
   useEffect(() => { setConnectionId(getOrCreateConnectionId()); }, []);
   useEffect(() => {
-    if (!sessionId) return;
+    if (!SHOW_CHAT || !sessionId) return;
     let cancelled = false;
     loadMessages(`aria-${sessionId}`).then(msgs => {
       if (cancelled) return;

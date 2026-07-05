@@ -61,7 +61,12 @@ function saveMessagesLocal(sessionId: string, messages: UIMessage[]) {
 /** Load messages from backend (Neon), with localStorage fallback. */
 export async function loadMessages(sessionId: string): Promise<UIMessage[]> {
   try {
-    const res = await fetch(`/api/messages?session_id=${encodeURIComponent(sessionId)}`);
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 2500);
+    const res = await fetch(`/api/messages?session_id=${encodeURIComponent(sessionId)}`, {
+      signal: ac.signal,
+    });
+    clearTimeout(timer);
     if (res.ok) {
       const data = (await res.json()) as { messages?: UIMessage[] };
       const messages = data.messages ?? [];

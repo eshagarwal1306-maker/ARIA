@@ -72,6 +72,34 @@ export const APPLY_DEMO_PRESETS: Record<string, DemoPreset> = {
       { step: "xero", output: "Go to Payroll → Settings → Employer in your Xero tab.", activePathwayStep: 2 },
     ],
   },
+  employment_allowance: {
+    skipAgent: true,
+    formFilled: false,
+    status: "pathway_draft",
+    destinationLabel: "Xero Payroll → Settings → Employer",
+    log: [
+      "Employment Allowance: up to £5,000 off employer NI",
+      "GOV.UK guidance read — enable in Xero Payroll",
+    ],
+    agentSteps: [
+      { step: "discover", output: "Employment Allowance is claimed through payroll software each tax year.", activePathwayStep: 1 },
+      { step: "xero", output: "Payroll → Settings → Employer → tick Employment Allowance.", activePathwayStep: 2 },
+    ],
+  },
+  rd_sme_intensive: {
+    skipAgent: true,
+    formFilled: false,
+    status: "pathway_draft",
+    destinationLabel: "R&D supplementary pages on CT600",
+    log: [
+      "R&D SME intensive scheme — 30%+ spend on qualifying R&D",
+      "Technical narrative + cost breakdown for accountant",
+    ],
+    agentSteps: [
+      { step: "discover", output: "R&D relief is claimed on your corporation tax return with supplementary pages.", activePathwayStep: 1 },
+      { step: "draft", output: "Xero expense breakdown drafted for qualifying R&D costs.", activePathwayStep: 2 },
+    ],
+  },
   innovate_uk_smart: {
     skipAgent: false,
     formFilled: true,

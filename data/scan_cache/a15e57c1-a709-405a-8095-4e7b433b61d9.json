@@ -9,10 +9,76 @@
         "financial_year_end_month": 3
       },
       "financials": {
-        "period_start": "2025-07-04",
-        "period_end": "2026-07-04",
+        "period_start": "2025-07-05",
+        "period_end": "2026-07-05",
         "estimated_annual_revenue": 76107.22,
-        "estimated_annual_expenses": 35832.52
+        "estimated_annual_expenses": 35832.52,
+        "expense_breakdown": [
+          {
+            "name": "Total Operating Expenses",
+            "amount": 17916.26
+          },
+          {
+            "name": "Advertising & Marketing",
+            "amount": 8711.46
+          },
+          {
+            "name": "Rent",
+            "amount": 3937.52
+          },
+          {
+            "name": "Subscriptions",
+            "amount": 1234.8
+          },
+          {
+            "name": "Light, Power, Heating",
+            "amount": 1190.7
+          },
+          {
+            "name": "Repairs & Maintenance",
+            "amount": 886.3
+          },
+          {
+            "name": "Motor Vehicle Expenses",
+            "amount": 649.29
+          },
+          {
+            "name": "General Expenses",
+            "amount": 418.33
+          },
+          {
+            "name": "Travel - National",
+            "amount": 230.75
+          },
+          {
+            "name": "Telephone & Internet",
+            "amount": 164.48
+          },
+          {
+            "name": "Audit & Accountancy fees",
+            "amount": 140.88
+          },
+          {
+            "name": "Cleaning",
+            "amount": 99.23
+          },
+          {
+            "name": "Postage, Freight & Courier",
+            "amount": 94.19
+          },
+          {
+            "name": "Printing & Stationery",
+            "amount": 83.67
+          },
+          {
+            "name": "Entertainment-100% business",
+            "amount": 44.66
+          },
+          {
+            "name": "Bank Fees",
+            "amount": 30.0
+          }
+        ]
       },
       "prior_year_financials": [
         {
@@ -29,11 +95,11 @@
         }
       ],
       "overdue_receivables": {
-        "count": 6,
-        "total_principal": 7228.08,
-        "total_interest_accrued": 23.1,
-        "total_recovery_costs": 270.0,
-        "total_claimable": 293.1,
+        "count": 7,
+        "total_principal": 9223.08,
+        "total_interest_accrued": 26.44,
+        "total_recovery_costs": 340.0,
+        "total_claimable": 366.44,
         "statutory_rate_used": 0.1325,
         "boe_base_rate": 0.0525,
         "items": [
@@ -43,10 +109,10 @@
             "contact_name": "City Limousines",
             "amount_due": 250.0,
             "due_date": "2026-04-17",
-            "days_overdue": 78,
-            "statutory_interest": 7.08,
+            "days_overdue": 79,
+            "statutory_interest": 7.17,
             "recovery_costs": 40,
-            "total_claimable": 47.08
+            "total_claimable": 47.17
           },
           {
             "invoice_id": "26be16b6-2287-4e6c-a735-8527c05043f6",
@@ -54,10 +120,10 @@
             "contact_name": "City Limousines",
             "amount_due": 250.0,
             "due_date": "2026-05-18",
-            "days_overdue": 47,
-            "statutory_interest": 4.27,
+            "days_overdue": 48,
+            "statutory_interest": 4.36,
             "recovery_costs": 40,
-            "total_claimable": 44.27
+            "total_claimable": 44.36
           },
           {
             "invoice_id": "dc55bc82-652a-4538-b50f-62dd0ae3a89c",
@@ -65,10 +131,10 @@
             "contact_name": "City Limousines",
             "amount_due": 19.95,
             "due_date": "2026-05-23",
-            "days_overdue": 42,
-            "statutory_interest": 0.3,
+            "days_overdue": 43,
+            "statutory_interest": 0.31,
             "recovery_costs": 40,
-            "total_claimable": 40.3
+            "total_claimable": 40.31
           },
           {
             "invoice_id": "c0b7d42c-5229-4e03-97cb-d65ebb9bbc7b",
@@ -76,10 +142,10 @@
             "contact_name": "Ridgeway University",
             "amount_due": 6187.5,
             "due_date": "2026-07-01",
-            "days_overdue": 3,
-            "statutory_interest": 6.74,
+            "days_overdue": 4,
+            "statutory_interest": 8.98,
             "recovery_costs": 70,
-            "total_claimable": 76.74
+            "total_claimable": 78.98
           },
           {
             "invoice_id": "ffb382c7-4aea-4aaa-9a6d-a5dc82d411fa",
@@ -87,10 +153,21 @@
             "contact_name": "Port & Philip Freight",
             "amount_due": 250.0,
             "due_date": "2026-07-03",
-            "days_overdue": 1,
-            "statutory_interest": 0.09,
+            "days_overdue": 2,
+            "statutory_interest": 0.18,
             "recovery_costs": 40,
-            "total_claimable": 40.09
+            "total_claimable": 40.18
+          },
+          {
+            "invoice_id": "2423fa22-c7cd-408c-8319-49b5a2a07fac",
+            "invoice_number": "INV-0042",
+            "contact_name": "Port & Philip Freight",
+            "amount_due": 1995.0,
+            "due_date": "2026-07-04",
+            "days_overdue": 1,
+            "statutory_interest": 0.72,
+            "recovery_costs": 70,
+            "total_claimable": 70.72
           },
           {
             "invoice_id": "a633d5f2-396c-4e1f-ab3a-b4574d82ee1c",
@@ -98,10 +175,10 @@
             "contact_name": "DIISR - Small Business Services",
             "amount_due": 270.63,
             "due_date": "2026-05-18",
-            "days_overdue": 47,
-            "statutory_interest": 4.62,
+            "days_overdue": 48,
+            "statutory_interest": 4.72,
             "recovery_costs": 40,
-            "total_claimable": 44.62
+            "total_claimable": 44.72
           }
         ]
       },
@@ -140,12 +217,12 @@
           ]
         }
       ],
-      "payroll_error": "(403)\nReason: Forbidden\nHTTP response headers: HTTPHeaderDict({'Content-Length': '0', 'Xero-Correlation-Id': '29acdc6b-a6cb-458d-832e-694cc4c1d87c', 'X-AppMinLimit-Remaining': '9991', 'X-MinLimit-Remaining': '51', 'X-DayLimit-Remaining': '864', 'Xero-Tenant-Id': 'd8d9bedb-84c6-4fb1-b9bc-398cbb47f85d', 'Server': 'tpzgw-c', 'Expires': 'Sat, 04 Jul 2026 19:06:07 GMT', 'Cache-Control': 'max-age=0, no-cache, no-store', 'Pragma': 'no-cache', 'Date': 'Sat, 04 Jul 2026 19:06:07 GMT', 'Connection': 'keep-alive', 'X-Client-TLS-ver': 'tls1.3'})\n"
+      "payroll_error": "(403)\nReason: Forbidden\nHTTP response headers: HTTPHeaderDict({'Content-Length': '0', 'Xero-Correlation-Id': '76f8c4d7-2830-40a6-8879-ddfcf2947abb', 'X-AppMinLimit-Remaining': '9991', 'X-MinLimit-Remaining': '51', 'X-DayLimit-Remaining': '991', 'Xero-Tenant-Id': 'd8d9bedb-84c6-4fb1-b9bc-398cbb47f85d', 'Server': 'tpzgw-c', 'Expires': 'Sun, 05 Jul 2026 07:35:55 GMT', 'Cache-Control': 'max-age=0, no-cache, no-store', 'Pragma': 'no-cache', 'Date': 'Sun, 05 Jul 2026 07:35:55 GMT', 'Connection': 'keep-alive', 'X-Client-TLS-ver': 'tls1.3'})\n"
     },
     "audit": "Full money recovery profile built from Xero data."
   },
   "connection_id": "a15e57c1-a709-405a-8095-4e7b433b61d9",
-  "cached_at": "2026-07-04T20:06:08.852626",
+  "cached_at": "2026-07-05T08:35:56.834502",
   "version": 1,
   "entitlements": {
     "matched_entitlements": [
@@ -266,10 +343,10 @@
         "application_url": "https://www.gov.uk/late-commercial-payments-interest-debt-recovery/charging-interest-commercial-debts",
         "eligible": true,
         "eligibility_notes": [
-          "6 overdue invoice(s) with \u00a3293.10 in statutory interest + recovery costs accrued.",
+          "7 overdue invoice(s) with \u00a3366.44 in statutory interest + recovery costs accrued.",
           "Stella can draft a formal statutory demand letter for each \u2014 legally enforceable, no court required."
         ],
-        "estimated_gbp_value": 293,
+        "estimated_gbp_value": 366,
         "data_gaps": [
           "whether_contact_is_consumer (Xero contact type helps but not definitive \u2014 B2B assumption for Ltd/registered companies)"
         ],
@@ -280,10 +357,10 @@
             "contact_name": "City Limousines",
             "amount_due": 250.0,
             "due_date": "2026-04-17",
-            "days_overdue": 78,
-            "statutory_interest": 7.08,
+            "days_overdue": 79,
+            "statutory_interest": 7.17,
             "recovery_costs": 40,
-            "total_claimable": 47.08
+            "total_claimable": 47.17
           },
           {
             "invoice_id": "26be16b6-2287-4e6c-a735-8527c05043f6",
@@ -291,10 +368,10 @@
             "contact_name": "City Limousines",
             "amount_due": 250.0,
             "due_date": "2026-05-18",
-            "days_overdue": 47,
-            "statutory_interest": 4.27,
+            "days_overdue": 48,
+            "statutory_interest": 4.36,
             "recovery_costs": 40,
-            "total_claimable": 44.27
+            "total_claimable": 44.36
           },
           {
             "invoice_id": "dc55bc82-652a-4538-b50f-62dd0ae3a89c",
@@ -302,10 +379,10 @@
             "contact_name": "City Limousines",
             "amount_due": 19.95,
             "due_date": "2026-05-23",
-            "days_overdue": 42,
-            "statutory_interest": 0.3,
+            "days_overdue": 43,
+            "statutory_interest": 0.31,
             "recovery_costs": 40,
-            "total_claimable": 40.3
+            "total_claimable": 40.31
           },
           {
             "invoice_id": "c0b7d42c-5229-4e03-97cb-d65ebb9bbc7b",
@@ -313,10 +390,10 @@
             "contact_name": "Ridgeway University",
             "amount_due": 6187.5,
             "due_date": "2026-07-01",
-            "days_overdue": 3,
-            "statutory_interest": 6.74,
+            "days_overdue": 4,
+            "statutory_interest": 8.98,
             "recovery_costs": 70,
-            "total_claimable": 76.74
+            "total_claimable": 78.98
           },
           {
             "invoice_id": "ffb382c7-4aea-4aaa-9a6d-a5dc82d411fa",
@@ -324,10 +401,21 @@
             "contact_name": "Port & Philip Freight",
             "amount_due": 250.0,
             "due_date": "2026-07-03",
-            "days_overdue": 1,
-            "statutory_interest": 0.09,
+            "days_overdue": 2,
+            "statutory_interest": 0.18,
             "recovery_costs": 40,
-            "total_claimable": 40.09
+            "total_claimable": 40.18
+          },
+          {
+            "invoice_id": "2423fa22-c7cd-408c-8319-49b5a2a07fac",
+            "invoice_number": "INV-0042",
+            "contact_name": "Port & Philip Freight",
+            "amount_due": 1995.0,
+            "due_date": "2026-07-04",
+            "days_overdue": 1,
+            "statutory_interest": 0.72,
+            "recovery_costs": 70,
+            "total_claimable": 70.72
           },
           {
             "invoice_id": "a633d5f2-396c-4e1f-ab3a-b4574d82ee1c",
@@ -335,18 +423,18 @@
             "contact_name": "DIISR - Small Business Services",
             "amount_due": 270.63,
             "due_date": "2026-05-18",
-            "days_overdue": 47,
-            "statutory_interest": 4.62,
+            "days_overdue": 48,
+            "statutory_interest": 4.72,
             "recovery_costs": 40,
-            "total_claimable": 44.62
+            "total_claimable": 44.72
           }
         ]
       }
     ],
     "total_matches": 6,
-    "total_estimated_gbp": 17218,
+    "total_estimated_gbp": 17291,
     "kb_updated_at": "2026-07-04",
-    "audit": "Scanned 10 money recovery opportunities. 6 matches. Total estimated: \u00a317,218."
+    "audit": "Scanned 10 money recovery opportunities. 6 matches. Total estimated: \u00a317,291."
   },
   "grants": {
     "company": "Demo Company (UK)",
@@ -357,8 +445,36 @@
     ],
     "employee_count": 0,
     "annual_revenue_gbp": 76107.22,
-    "grants_matched": 6,
-    "grants_considered": 4,
+    "grants_matched": 9,
+    "grants_considered": 1,
+    "total_programmes_searched": 10,
+    "sources_catalog": [
+      {
+        "name": "HMRC",
+        "programmes": 5
+      },
+      {
+        "name": "Innovate UK / UKRI",
+        "programmes": 1
+      },
+      {
+        "name": "UKRI",
+        "programmes": 1
+      },
+      {
+        "name": "Multiple UK Government Departments",
+        "programmes": 1
+      },
+      {
+        "name": "British Business Bank / HM Treasury",
+        "programmes": 1
+      },
+      {
+        "name": "World Bank / IFC",
+        "programmes": 1
+      }
+    ],
+    "data_note": "Curated database of 10 programmes from UKRI, HMRC, British Business Bank, GOV.UK Find a Grant, and regional pools \u2014 not a live scrape of every open competition. HMRC statutory entitlements (R&D credits, Employment Allowance, etc.) are scanned separately in Entitlements.",
     "matched_grants": [
       {
         "id": "national_living_wage_uplift",
@@ -368,65 +484,93 @@
         "category": "tax_relief",
         "difficulty": "LOW",
         "eligible": true,
+        "confidence_pct": 71,
         "eligibility_reasons": [
           "Revenue: within range"
         ],
         "eligibility_blockers": [],
         "timing": "Annual \u2014 claim each tax year via payroll",
         "source_url": "https://www.gov.uk/claim-employment-allowance",
-        "apply_url": "https://go.xero.com/Payroll/Settings/Employer",
+        "apply_url": "https://www.gov.uk/claim-employment-allowance",
+        "canonical_url": "https://www.gov.uk/claim-employment-allowance",
         "pool": "GB",
         "max_value_gbp": 5000,
         "typical_value_gbp": 5000
       },
       {
-        "id": "eis_enterprise_scheme",
-        "name": "EIS \u2014 Enterprise Investment Scheme",
-        "funder": "HMRC",
-        "description": "Raises up to \u00a312M from investors with 30% income tax relief. For growing UK companies beyond SEIS.",
-        "category": "investment_scheme",
+        "id": "gbf_growth_finance",
+        "name": "British Business Bank \u2014 Growth Guarantee Scheme",
+        "funder": "British Business Bank / HM Treasury",
+        "description": "Government-backed loans and overdrafts for UK SMEs that struggle to access normal commercial finance. Lender has 70% government guarantee, reducing risk.",
+        "category": "government_loan",
         "difficulty": "MEDIUM",
         "eligible": true,
+        "confidence_pct": 71,
         "eligibility_reasons": [
-          "Revenue: within range",
-          "Check company structure: COMPANY"
+          "Employee count unavailable in Xero \u2014 scheme typically needs \u22651"
         ],
         "eligibility_blockers": [],
-        "timing": "Rolling",
-        "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-enterprise-investment-scheme",
-        "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-use-eis-to-raise-money-for-your-company",
+        "timing": "Rolling \u2014 apply through accredited lenders",
+        "source_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
+        "apply_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
+        "canonical_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
         "pool": "GB",
-        "max_value_gbp": 12000000,
-        "typical_value_gbp": 500000
+        "max_value_gbp": 2000000,
+        "typical_value_gbp": 75000
       },
       {
         "id": "seed_enterprise_scheme",
         "name": "SEIS \u2014 Seed Enterprise Investment Scheme",
         "funder": "HMRC",
-        "description": "Allows UK startups to raise up to \u00a3250,000 from investors who receive 50% income tax relief. Makes fundraising dramatically easier.",
+        "description": "Tax relief scheme for investors in early-stage UK companies. You can raise up to \u00a3250,000 \u2014 not a grant; investors get 50% income tax relief on their investment.",
         "category": "investment_scheme",
         "difficulty": "MEDIUM",
         "eligible": true,
+        "confidence_pct": 70,
         "eligibility_reasons": [
           "Revenue: within range",
           "Check company structure: COMPANY"
         ],
         "eligibility_blockers": [],
-        "timing": "Rolling \u2014 apply for Advance Assurance first",
-        "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme",
-        "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-use-seis-to-raise-money-for-your-company",
+        "timing": "Rolling \u2014 apply for advance assurance first",
+        "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-raise-money-by-offering-tax-reliefs-to-investors",
+        "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
+        "canonical_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
         "pool": "GB",
         "max_value_gbp": 250000,
-        "typical_value_gbp": 150000
+        "typical_value_gbp": null
+      },
+      {
+        "id": "eis_enterprise_scheme",
+        "name": "EIS \u2014 Enterprise Investment Scheme",
+        "funder": "HMRC",
+        "description": "Tax relief scheme for investors in growing UK companies. Lifetime raise limit is \u00a324M (EIS + VCT combined); investors get 30% income tax relief \u2014 not guaranteed funding.",
+        "category": "investment_scheme",
+        "difficulty": "MEDIUM",
+        "eligible": true,
+        "confidence_pct": 70,
+        "eligibility_reasons": [
+          "Revenue: within range",
+          "Check company structure: COMPANY"
+        ],
+        "eligibility_blockers": [],
+        "timing": "Rolling \u2014 apply for advance assurance first",
+        "source_url": "https://www.gov.uk/guidance/venture-capital-schemes-raise-money-by-offering-tax-reliefs-to-investors",
+        "apply_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
+        "canonical_url": "https://www.gov.uk/guidance/venture-capital-schemes-apply-for-advance-assurance",
+        "pool": "GB",
+        "max_value_gbp": 24000000,
+        "typical_value_gbp": null
       },
       {
         "id": "creative_industry_tax",
         "name": "Creative Industries Tax Relief",
         "funder": "HMRC",
-        "description": "Tax relief for UK companies in games, film, TV, animation, theatre, and music. Can claim back 20-45% of qualifying production costs.",
+        "description": "Tax relief for UK companies in games, film, TV, animation, theatre, and music. Can claim back 20\u201345% of qualifying production costs via your corporation tax return.",
         "category": "tax_relief",
         "difficulty": "MEDIUM",
         "eligible": true,
+        "confidence_pct": 70,
         "eligibility_reasons": [
           "Revenue: within range",
           "Check company structure: COMPANY"
@@ -434,28 +578,55 @@
         "eligibility_blockers": [],
         "timing": "Annual \u2014 via corporation tax return",
         "source_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
-        "apply_url": "https://www.gov.uk/guidance/claim-creative-industries-tax-reliefs-for-corporation-tax",
+        "apply_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
+        "canonical_url": "https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs",
         "pool": "GB",
         "max_value_gbp": null,
-        "typical_value_gbp": 30000
+        "typical_value_gbp": null
       },
       {
-        "id": "world_bank_sme_finance",
-        "name": "World Bank SME Finance Programs",
-        "funder": "World Bank / IFC",
-        "description": "Finance and advisory for SMEs in developing and emerging markets. Access through local partner banks.",
-        "category": "international_fund",
-        "difficulty": "MEDIUM",
+        "id": "innovate_uk_smart",
+        "name": "Innovate UK Smart Grants",
+        "funder": "Innovate UK / UKRI",
+        "description": "Competitive grants for businesses developing genuinely innovative, disruptive ideas with significant commercial potential. Awards vary by round \u2014 typically \u00a325k\u2013\u00a3500k.",
+        "category": "innovation_grant",
+        "difficulty": "HIGH",
         "eligible": true,
+        "confidence_pct": 79,
         "eligibility_reasons": [
-          "Revenue: within range"
+          "Employee count unavailable in Xero \u2014 scheme typically needs \u22651",
+          "Revenue: within range",
+          "Check company structure: COMPANY"
         ],
         "eligibility_blockers": [],
-        "timing": "Rolling",
-        "source_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
-        "apply_url": "https://www.ifc.org/en/contact",
-        "pool": "GLOBAL",
-        "max_value_usd": 5000000
+        "timing": "Rolling \u2014 new rounds quarterly",
+        "source_url": "https://www.ukri.org/councils/innovate-uk/",
+        "apply_url": "https://apply-for-innovation-funding.service.gov.uk/",
+        "canonical_url": "https://apply-for-innovation-funding.service.gov.uk/",
+        "pool": "GB",
+        "max_value_gbp": 500000,
+        "typical_value_gbp": 100000
+      },
+      {
+        "id": "ukri_edge_fund",
+        "name": "UKRI Edge Fund",
+        "funder": "UKRI",
+        "description": "For UK SMEs developing breakthrough technologies in AI, biotech, clean energy, and advanced manufacturing. Competitive \u2014 check current rounds on UKRI.",
+        "category": "innovation_grant",
+        "difficulty": "HIGH",
+        "eligible": true,
+        "confidence_pct": 66,
+        "eligibility_reasons": [
+          "Employee count unavailable in Xero \u2014 scheme typically needs \u22651"
+        ],
+        "eligibility_blockers": [],
+        "timing": "Annual \u2014 next round Q1 2027",
+        "source_url": "https://www.ukri.org/",
+        "apply_url": "https://www.ukri.org/opportunity/",
+        "canonical_url": "https://www.ukri.org/opportunity/",
+        "pool": "GB",
+        "max_value_gbp": 2000000,
+        "typical_value_gbp": null
       },
       {
         "id": "patent_box",
@@ -465,6 +636,7 @@
         "category": "tax_relief",
         "difficulty": "HIGH",
         "eligible": true,
+        "confidence_pct": 70,
         "eligibility_reasons": [
           "Revenue: within range",
           "Check company structure: COMPANY"
@@ -472,53 +644,11 @@
         "eligibility_blockers": [],
         "timing": "Ongoing \u2014 claim annually",
         "source_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
-        "apply_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box#how-to-claim",
+        "apply_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
+        "canonical_url": "https://www.gov.uk/guidance/corporation-tax-the-patent-box",
         "pool": "GB",
         "max_value_gbp": null,
-        "typical_value_gbp": 20000
-      }
-    ],
-    "considered_grants": [
-      {
-        "id": "innovate_uk_smart",
-        "name": "Innovate UK Smart Grants",
-        "funder": "Innovate UK / UKRI",
-        "description": "Open competitive grants for businesses developing genuinely innovative, disruptive ideas with significant commercial potential.",
-        "category": "innovation_grant",
-        "difficulty": "HIGH",
-        "eligible": false,
-        "eligibility_reasons": [
-          "Revenue: within range",
-          "Check company structure: COMPANY"
-        ],
-        "eligibility_blockers": [
-          "Need \u22651 employees (you have 0)"
-        ],
-        "timing": "Rolling \u2014 new rounds quarterly",
-        "source_url": "https://www.ukri.org/councils/innovate-uk/",
-        "apply_url": "https://apply-for-innovation-funding.service.gov.uk/",
-        "pool": "GB",
-        "max_value_gbp": 500000,
-        "typical_value_gbp": 100000
-      },
-      {
-        "id": "ukri_edge_fund",
-        "name": "UKRI Edge Fund",
-        "funder": "UKRI",
-        "description": "For UK SMEs developing breakthrough technologies in AI, biotech, clean energy, and advanced manufacturing.",
-        "category": "innovation_grant",
-        "difficulty": "HIGH",
-        "eligible": false,
-        "eligibility_reasons": [],
-        "eligibility_blockers": [
-          "Need \u22651 employees (you have 0)"
-        ],
-        "timing": "Annual \u2014 next round Q1 2027",
-        "source_url": "https://www.ukri.org/",
-        "apply_url": "https://www.ukri.org/opportunity/",
-        "pool": "GB",
-        "max_value_gbp": 2000000,
-        "typical_value_gbp": 350000
+        "typical_value_gbp": null
       },
       {
         "id": "gov_uk_find_a_grant",
@@ -527,42 +657,48 @@
         "description": "Central portal for all current UK government grants \u2014 filtered by sector, location, company size in real time.",
         "category": "government_grant",
         "difficulty": "VARIES",
+        "eligible": true,
+        "confidence_pct": 70,
+        "eligibility_reasons": [
+          "Employee count unavailable in Xero \u2014 scheme typically needs \u22651",
+          "Revenue: within range"
+        ],
+        "eligibility_blockers": [],
+        "timing": "Rolling",
+        "source_url": "https://www.find-government-grants.service.gov.uk/",
+        "apply_url": "https://www.find-government-grants.service.gov.uk/grants",
+        "canonical_url": "https://www.find-government-grants.service.gov.uk/grants",
+        "pool": "GB",
+        "max_value_gbp": null,
+        "typical_value_gbp": null
+      }
+    ],
+    "considered_grants": [
+      {
+        "id": "world_bank_sme_finance",
+        "name": "World Bank SME Finance Programs",
+        "funder": "World Bank / IFC",
+        "description": "Finance and advisory for SMEs in developing and emerging markets. Access through local partner banks.",
+        "category": "international_fund",
+        "difficulty": "MEDIUM",
         "eligible": false,
+        "confidence_pct": 26,
         "eligibility_reasons": [
           "Revenue: within range"
         ],
         "eligibility_blockers": [
-          "Need \u22651 employees (you have 0)"
+          "UK businesses \u2014 use British Business Bank / UK schemes instead"
         ],
         "timing": "Rolling",
-        "source_url": "https://www.find-government-grants.service.gov.uk/",
-        "apply_url": "https://www.find-government-grants.service.gov.uk/grants",
-        "pool": "GB",
-        "max_value_gbp": null,
-        "typical_value_gbp": null
-      },
-      {
-        "id": "gbf_growth_finance",
-        "name": "British Business Bank \u2014 Growth Guarantee Scheme",
-        "funder": "British Business Bank / HM Treasury",
-        "description": "Government-backed loans and overdrafts for UK SMEs that struggle to access normal commercial finance. Lender has 70% government guarantee, reducing risk.",
-        "category": "government_loan",
-        "difficulty": "MEDIUM",
-        "eligible": false,
-        "eligibility_reasons": [],
-        "eligibility_blockers": [
-          "Need \u22651 employees (you have 0)"
-        ],
-        "timing": "Rolling \u2014 apply through accredited lenders",
-        "source_url": "https://www.british-business-bank.co.uk/finance-hub/growth-guarantee-scheme/",
-        "apply_url": "https://www.british-business-bank.co.uk/finance-hub/find-a-finance-provider/",
-        "pool": "GB",
-        "max_value_gbp": 2000000,
-        "typical_value_gbp": 75000
+        "source_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
+        "apply_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
+        "canonical_url": "https://www.ifc.org/en/what-we-do/sector-expertise/financial-institutions/sme-finance",
+        "pool": "GLOBAL",
+        "max_value_usd": 5000000
       }
     ],
-    "scan_date": "2026-07-04",
-    "audit": "Searched 10 grants across ['GB', 'GLOBAL']. 6 eligible, 4 near-miss."
+    "scan_date": "2026-07-05",
+    "audit": "Searched 10 grants across ['GB', 'GLOBAL']. 9 eligible, 1 near-miss."
   },
   "cash": {
     "bank": {
@@ -588,7 +724,7 @@
           "supplier": "PowerDirect",
           "invoice_number": "RPT445-1",
           "amount_due": 108.6,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -596,7 +732,7 @@
           "supplier": "Net Connect",
           "invoice_number": "RPT489-1",
           "amount_due": 54.13,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -604,7 +740,7 @@
           "supplier": "ABC Furniture",
           "invoice_number": "710",
           "amount_due": 1200.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -612,7 +748,7 @@
           "supplier": "Bayside Wholesale",
           "invoice_number": "GB1-White",
           "amount_due": 840.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -620,7 +756,7 @@
           "supplier": "Capital Cab Co",
           "invoice_number": "CS815",
           "amount_due": 242.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -628,7 +764,7 @@
           "supplier": "Swanston Security",
           "invoice_number": "RPT429-1",
           "amount_due": 59.54,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -636,7 +772,7 @@
           "supplier": "Young Bros Transport",
           "invoice_number": "ABC",
           "amount_due": 125.03,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -644,7 +780,7 @@
           "supplier": "SMART Agency",
           "invoice_number": "SM0195",
           "amount_due": 2000.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -652,7 +788,7 @@
           "supplier": "SMART Agency",
           "invoice_number": "SM0210",
           "amount_due": 2500.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -660,7 +796,7 @@
           "supplier": "Bayside Club",
           "invoice_number": "",
           "amount_due": 130.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -668,7 +804,7 @@
           "supplier": "Central Copiers",
           "invoice_number": "945-Ocon",
           "amount_due": 1063.56,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -676,7 +812,7 @@
           "supplier": "MCO Cleaning Services",
           "invoice_number": "408",
           "amount_due": 119.08,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -684,7 +820,7 @@
           "supplier": "Swanston Security",
           "invoice_number": "RPT429-1",
           "amount_due": 34.1,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -692,7 +828,7 @@
           "supplier": "PowerDirect",
           "invoice_number": "RPT445-1",
           "amount_due": 135.85,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         },
@@ -700,7 +836,7 @@
           "supplier": "Xero",
           "invoice_number": "RPT402-1",
           "amount_due": 56.35,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false
         }
@@ -716,7 +852,7 @@
           "client": "City Limousines",
           "invoice_number": "INV-0017",
           "amount_due": 250.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -725,7 +861,7 @@
           "client": "City Limousines",
           "invoice_number": "INV-0023",
           "amount_due": 250.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -734,7 +870,7 @@
           "client": "City Limousines",
           "invoice_number": "INV-0028",
           "amount_due": 19.95,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -743,7 +879,7 @@
           "client": "City Limousines",
           "invoice_number": "INV-0034",
           "amount_due": 650.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -752,7 +888,7 @@
           "client": "Ridgeway University",
           "invoice_number": "INV-0035",
           "amount_due": 6187.5,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -761,7 +897,7 @@
           "client": "Basket Shop",
           "invoice_number": "INV-0036",
           "amount_due": 914.55,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -770,7 +906,7 @@
           "client": "Marine Systems",
           "invoice_number": "INV-0037",
           "amount_due": 396.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -779,7 +915,7 @@
           "client": "Bayside Club",
           "invoice_number": "INV-0038",
           "amount_due": 234.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -788,7 +924,7 @@
           "client": "Port & Philip Freight",
           "invoice_number": "INV-0041",
           "amount_due": 250.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -797,7 +933,7 @@
           "client": "Port & Philip Freight",
           "invoice_number": "INV-0042",
           "amount_due": 1995.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -806,7 +942,7 @@
           "client": "Bayside Club",
           "invoice_number": "INV-0043",
           "amount_due": 3200.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -815,7 +951,7 @@
           "client": "DIISR - Small Business Services",
           "invoice_number": "INV-0044",
           "amount_due": 4200.0,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -824,7 +960,7 @@
           "client": "Boom FM",
           "invoice_number": "INV-0045",
           "amount_due": 1623.75,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -833,7 +969,7 @@
           "client": "DIISR - Small Business Services",
           "invoice_number": "INV-0027",
           "amount_due": 270.63,
-          "due_date": "2026-07-04",
+          "due_date": "2026-07-05",
           "days_until_due": 0,
           "overdue": false,
           "days_overdue": 0
@@ -849,8 +985,8 @@
       "monthly_burn_gbp": 10693.33,
       "runway_days_cash_only": 0,
       "runway_days_with_receivables": 33,
-      "cash_out_date_pessimistic": "2026-07-04",
-      "cash_out_date_optimistic": "2026-08-06",
+      "cash_out_date_pessimistic": "2026-07-05",
+      "cash_out_date_optimistic": "2026-08-07",
       "risk_level": "CRITICAL",
       "recommended_actions": [
         {

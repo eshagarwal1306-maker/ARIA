@@ -27,6 +27,9 @@ def connect_xero(
         raise HTTPException(400, "connection_id required")
     if not settings.xero_app_configured:
         raise HTTPException(500, "Xero app credentials not configured")
+    resolve_xero_connection(cid, [])
+    if is_connected(cid):
+        return RedirectResponse(f"http://localhost:3000/aria?xero=connected&connection_id={cid}")
     url = authorization_url(cid)
     return RedirectResponse(url)
 
@@ -47,7 +50,7 @@ def xero_callback(
 
     callback_url = f"{settings.xero_redirect_uri}?code={code}&state={state}"
     exchange_oauth_code(callback_url, state)
-    return RedirectResponse(f"http://localhost:3000/?xero=connected&connection_id={state}")
+    return RedirectResponse(f"http://localhost:3000/aria?xero=connected&connection_id={state}")
 
 
 @router.get("/status")

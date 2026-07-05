@@ -479,6 +479,39 @@ APPLICATION_PATHWAYS: dict[str, dict[str, Any]] = {
             {"id": 3, "label": "Savings apply automatically each pay run", "where": "Payroll"},
         ],
     },
+    "employment_allowance": {
+        "apply_method": "payroll",
+        "start_url": "https://www.gov.uk/claim-employment-allowance",
+        "destination_url": "https://www.gov.uk/claim-employment-allowance",
+        "destination_label": "Xero Payroll → Settings → Employer",
+        "steps": [
+            {"id": 1, "label": "Confirm NI bill under £100k last year", "where": "GOV.UK"},
+            {"id": 2, "label": "Enable Employment Allowance in payroll software", "where": "Xero Payroll"},
+            {"id": 3, "label": "Savings apply automatically each pay run", "where": "Payroll"},
+        ],
+    },
+    "rd_sme_intensive": {
+        "apply_method": "tax_return",
+        "start_url": "https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief",
+        "destination_url": "https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief#how-to-claim",
+        "destination_label": "R&D supplementary pages on CT600",
+        "steps": [
+            {"id": 1, "label": "Read R&D relief guidance on GOV.UK", "where": "GOV.UK"},
+            {"id": 2, "label": "Prepare technical narrative & cost breakdown", "where": "Accountant / Xero"},
+            {"id": 3, "label": "File CT600 with R&D supplementary pages", "where": "HMRC"},
+        ],
+    },
+    "late_payment_interest": {
+        "apply_method": "guidance",
+        "start_url": "https://www.gov.uk/late-commercial-payments-interest-debt-recovery",
+        "destination_url": "https://www.gov.uk/late-commercial-payments-interest-debt-recovery/charging-interest-commercial-debts",
+        "destination_label": "Statutory interest on overdue invoices",
+        "steps": [
+            {"id": 1, "label": "Identify overdue B2B invoices in Xero", "where": "Xero AR"},
+            {"id": 2, "label": "Calculate statutory interest & recovery costs", "where": "GOV.UK guidance"},
+            {"id": 3, "label": "Send formal demand or chase letter", "where": "Aria / email"},
+        ],
+    },
 }
 
 
@@ -523,8 +556,18 @@ def _verified_urls(grant_id: str, matched: dict[str, Any]) -> tuple[str, str]:
         portal = src.get("portal_url") or src.get("apply_url") or src.get("source_url") or ""
         apply = src.get("apply_url") or src.get("source_url") or portal
         return apply, portal
-    apply = matched.get("apply_url") or matched.get("canonical_url") or matched.get("source_url") or ""
-    return apply, apply
+    apply = (
+        matched.get("apply_url")
+        or matched.get("application_url")
+        or matched.get("canonical_url")
+        or matched.get("source_url")
+        or ""
+    )
+    learn = matched.get("learn_more_url") or ""
+    if learn and "gov.uk" in learn:
+        return apply or learn, learn
+    portal = matched.get("portal_url") or apply or learn
+    return apply or portal, portal
 
 
 def _recompute_eligibility_confidence(matched: dict[str, Any], inner: dict) -> int:
@@ -728,22 +771,31 @@ def _split_prefill_tasks(
 
 
 async def precompute_grant_drafts(connection_id: str) -> dict[str, Any]:
-    """Pre-build grant drafts after scan so Apply with AI opens instantly."""
+    """Pre-build grant + entitlement drafts after scan so Apply with AI opens instantly."""
     snapshot = get_full_snapshot(connection_id)
-    if not snapshot or not snapshot.get("grants"):
+    if not snapshot:
         return {}
     drafts: dict[str, Any] = {}
-    for g in snapshot["grants"].get("matched_grants") or []:
-        gid = g.get("id")
-        if not gid:
-            continue
+    seen: set[str] = set()
+
+    async def _add_draft(item_id: str | None) -> None:
+        if not item_id or item_id in seen:
+            return
+        seen.add(item_id)
         try:
-            raw = await draft_grant_application.fn(grant_id=gid, connection_id=connection_id)
+            raw = await draft_grant_application.fn(grant_id=item_id, connection_id=connection_id)
             parsed = json.loads(raw)
             if not parsed.get("error"):
-                drafts[gid] = parsed
+                drafts[item_id] = parsed
         except Exception:
-            continue
+            pass
+
+    for g in (snapshot.get("grants") or {}).get("matched_grants") or []:
+        await _add_draft(g.get("id"))
+
+    for e in (snapshot.get("entitlements") or {}).get("matched_entitlements") or []:
+        await _add_draft(e.get("id"))
+
     return drafts
 
 

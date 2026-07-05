@@ -121,6 +121,22 @@ def is_connected(connection_id: str) -> bool:
     return bool(stored and stored.get("access_token") and stored.get("tenant_id"))
 
 
+def _migrate_scan_cache(from_id: str, to_id: str) -> None:
+    """Copy scan results when reusing an existing Xero connection under a new browser id."""
+    if from_id == to_id:
+        return
+    from app.aria.scan_cache import get_full_snapshot, save_cache
+
+    if get_full_snapshot(to_id):
+        return
+    snap = get_full_snapshot(from_id)
+    if not snap:
+        return
+    for key in ("profile", "entitlements", "grants", "cash", "grant_drafts"):
+        if snap.get(key):
+            save_cache(to_id, {key: snap[key]})
+
+
 def migrate_tokens(from_id: str, to_id: str) -> bool:
     """Copy Xero tokens between ids (e.g. legacy chat session → stable connection id)."""
     if not from_id or not to_id or from_id == to_id:
@@ -131,6 +147,7 @@ def migrate_tokens(from_id: str, to_id: str) -> bool:
     if not source:
         return False
     save_tokens(to_id, source)
+    _migrate_scan_cache(from_id, to_id)
     return True
 
 
@@ -147,23 +164,32 @@ def resolve_xero_connection(connection_id: str, legacy_ids: list[str] | None = N
 
 
 def _adopt_recent_connection(target_id: str) -> bool:
-    """Demo fallback: reuse the latest Xero connection in the database."""
-    if is_connected(target_id) or not db_enabled():
-        return False
-    from app.db import get_conn
+    """Demo fallback: reuse the latest Xero connection (DB or local token files)."""
+    if is_connected(target_id):
+        return True
 
-    with get_conn() as conn:
-        rows = conn.execute(
-            """
-            SELECT session_id FROM voca_sessions
-            WHERE xero_tokens IS NOT NULL
-              AND xero_tokens->>'access_token' IS NOT NULL
-            ORDER BY updated_at DESC
-            LIMIT 5
-            """
-        ).fetchall()
-    for row in rows:
-        source_id = row["session_id"]
+    if db_enabled():
+        from app.db import get_conn
+
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT session_id FROM voca_sessions
+                WHERE xero_tokens IS NOT NULL
+                  AND xero_tokens->>'access_token' IS NOT NULL
+                ORDER BY updated_at DESC
+                LIMIT 5
+                """
+            ).fetchall()
+        for row in rows:
+            source_id = row["session_id"]
+            if source_id != target_id and migrate_tokens(source_id, target_id):
+                return True
+
+    # File fallback when DATABASE_URL is not set (local hackathon demo)
+    token_files = sorted(TOKEN_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for path in token_files:
+        source_id = path.stem
         if source_id != target_id and migrate_tokens(source_id, target_id):
             return True
     return False
