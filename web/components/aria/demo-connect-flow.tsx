@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Globe2, Link2, Loader2, MapPin, Sparkles } from "lucide-react";
 import { ARIA_NAME } from "@/lib/aria-brand";
 
@@ -14,8 +14,15 @@ type OrgProfile = {
 
 function readOrg(profile: Record<string, unknown> | null): OrgProfile {
   if (!profile) return {};
-  const inner = (profile.profile as Record<string, unknown> | undefined) ?? profile;
-  return (inner.organisation ?? {}) as OrgProfile;
+  let cursor: Record<string, unknown> = profile;
+  for (let i = 0; i < 4; i++) {
+    const org = cursor.organisation as OrgProfile | undefined;
+    if (org && (org.country_code || org.name || org.legal_name)) return org;
+    const next = cursor.profile as Record<string, unknown> | undefined;
+    if (!next || next === cursor) break;
+    cursor = next;
+  }
+  return {};
 }
 
 function regionLabel(code: string) {
@@ -52,10 +59,11 @@ export function DemoConnectFlow({
   const [scanStarted, setScanStarted] = useState(false);
 
   const org = readOrg(profile);
+  const hasOrg = Boolean(org.country_code || org.name || org.legal_name);
   const region = regionLabel(org.country_code ?? "GB");
   const companyName = org.name ?? org.legal_name ?? "Your Xero organisation";
 
-  // Once connected, read profile from Xero (profile step only at first)
+  // Kick off full scan immediately on connect (cache = instant)
   useEffect(() => {
     if (!xeroConnected || scanStarted || backendOffline) return;
     setScanStarted(true);
@@ -63,27 +71,21 @@ export function DemoConnectFlow({
     onBeginScan();
   }, [xeroConnected, scanStarted, backendOffline, onBeginScan]);
 
-  // Profile arrived → show UK / region detection
+  // Profile landed → show UK card (even if scan already finished in background)
   useEffect(() => {
-    if (phase === "reading" && profile) setPhase("region");
-  }, [phase, profile]);
+    if (!xeroConnected || !hasOrg) return;
+    setPhase(p => (p === "connect" || p === "reading") ? "region" : p);
+  }, [xeroConnected, hasOrg]);
 
-  // After region reveal, move to full scan view (2s longer than before, or on click)
-  const advanceToScanning = () => setPhase("scanning");
+  const advanceToScanning = useCallback(() => setPhase("scanning"), []);
 
+  // Scan finished → dismiss flow (only after user left region screen)
   useEffect(() => {
-    if (phase !== "region") return;
-    const t = setTimeout(advanceToScanning, 4800);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  // Scan finished → dismiss flow
-  useEffect(() => {
-    if (phase === "scanning" && !scanning && (hasResults || profile)) {
+    if (phase === "scanning" && !scanning && (hasResults || hasOrg)) {
       const t = setTimeout(onComplete, 400);
       return () => clearTimeout(t);
     }
-  }, [phase, scanning, hasResults, profile, onComplete]);
+  }, [phase, scanning, hasResults, hasOrg, onComplete]);
 
   return (
     <div className="fixed inset-0 z-[45] flex flex-col items-center justify-center bg-[#050506] px-6 overflow-y-auto">
@@ -140,7 +142,7 @@ export function DemoConnectFlow({
               Reading Xero profile…
             </h2>
             <p className="mt-3 text-sm text-zinc-500">
-              Pulling organisation, country, and financials from your connected org.
+              Detecting organisation and region from your connected org.
             </p>
           </div>
         )}
@@ -204,7 +206,7 @@ export function DemoConnectFlow({
               className="mt-5 font-black text-white"
               style={{ fontSize: "clamp(1.5rem, 4vw, 2.25rem)" }}
             >
-              Running full scan
+              {scanning ? "Running full scan" : "Scan complete"}
             </h2>
             <p className="mt-2 text-sm text-zinc-500">
               {region.flag} {companyName} · {region.name}
